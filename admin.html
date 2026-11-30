@@ -361,8 +361,13 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     <div class="fgrid" style="margin-top:14px">
       <label class="f">Fecha<input id="gs-fecha" type="date" required></label>
       <label class="f">Categoría<select id="gs-cat" required><option>Publicidad</option><option>Compra de vestidos</option><option>Alquiler del local</option><option>Tintorería y arreglos</option><option>Otros</option></select></label>
-      <label class="f">Monto ($)<input id="gs-monto" type="number" min="0" step="100" required></label>
-      <label class="f">Detalle<input id="gs-nota" placeholder="Ej: anuncio de Instagram, semana 1"></label>
+      <label class="f">Moneda<select id="gs-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+      <label class="f" id="gs-monto-l">Monto ($)<input id="gs-monto" type="number" min="0" step="any" required></label>
+      <label class="f" id="gs-usd-l" hidden>Monto (US$)<input id="gs-usd" type="number" min="0" step="any"></label>
+      <label class="f" id="gs-tipo-l" hidden>Dólar<select id="gs-tipo"><option value="tarjeta">Tarjeta (pagos con tarjeta)</option><option value="blue">Blue</option><option value="oficial">Oficial</option><option value="bolsa">MEP</option></select></label>
+      <label class="f" id="gs-cot-l" hidden>Cotización ($ por US$)<input id="gs-cot" type="number" min="0" step="any"></label>
+      <div class="nota-dev full" id="gs-conv" hidden></div>
+      <label class="f full">Detalle<input id="gs-nota" placeholder="Ej: anuncio de Instagram, semana 1"></label>
     </div>
     <div class="dlg-acts">
       <button type="button" class="ghost danger" id="gs-borrar" hidden>Borrar</button>
@@ -1104,9 +1109,45 @@ ol{padding-left:20px}li{margin-bottom:6px}
     $("gs-titulo").textContent = g ? "Editar gasto" : "Nuevo gasto";
     $("gs-borrar").hidden = !g;
     $("gs-fecha").value = g ? g.fecha : HOY;
-    if (g) { $("gs-cat").value = g.categoria; $("gs-monto").value = g.monto; $("gs-nota").value = g.nota || ""; }
+    if (g) {
+      $("gs-cat").value = g.categoria; $("gs-monto").value = g.monto; $("gs-nota").value = g.nota || "";
+      $("gs-moneda").value = g.moneda || "ARS";
+      if (g.moneda === "USD") { $("gs-usd").value = g.monto_usd || ""; $("gs-tipo").value = g.tipo_dolar || "tarjeta"; $("gs-cot").value = g.cotizacion || ""; }
+    }
+    modoMoneda(!g);
     $("dlg-gasto").showModal();
   }
+  // dólares → pesos con la cotización del momento
+  async function traerCotizacion() {
+    const tipo = $("gs-tipo").value;
+    $("gs-conv").textContent = "Buscando la cotización del dólar " + (tipo === "bolsa" ? "MEP" : tipo) + "…";
+    try {
+      const r = await fetch("https://dolarapi.com/v1/dolares/" + tipo);
+      const d = await r.json();
+      if (!d || !d.venta) throw new Error("sin dato");
+      $("gs-cot").value = d.venta;
+    } catch (e) {
+      $("gs-cot").value = "";
+      $("gs-conv").textContent = "No pude traer la cotización. Escribila a mano.";
+      return;
+    }
+    convertir();
+  }
+  function convertir() {
+    if ($("gs-moneda").value !== "USD") return;
+    const usd = +$("gs-usd").value || 0, cot = +$("gs-cot").value || 0;
+    $("gs-monto").value = usd && cot ? Math.round(usd * cot) : "";
+    $("gs-conv").innerHTML = cot ? `Dólar ${$("gs-tipo").selectedOptions[0].text.split(" (")[0].toLowerCase()} a <strong>${peso(cot)}</strong>` + (usd ? ` → US$ ${usd.toLocaleString("es-AR")} = <strong>${peso(Math.round(usd * cot))}</strong>` : "") : "Escribí la cotización.";
+  }
+  function modoMoneda(buscar) {
+    const usd = $("gs-moneda").value === "USD";
+    ["gs-usd-l", "gs-tipo-l", "gs-cot-l", "gs-conv"].forEach((id) => { $(id).hidden = !usd; });
+    $("gs-monto-l").hidden = usd; $("gs-monto").required = !usd; $("gs-usd").required = usd; $("gs-cot").required = usd;
+    if (usd && buscar !== false && !$("gs-cot").value) traerCotizacion(); else convertir();
+  }
+  $("gs-moneda").addEventListener("change", () => modoMoneda(true));
+  $("gs-tipo").addEventListener("change", traerCotizacion);
+  ["gs-usd", "gs-cot"].forEach((id) => $(id).addEventListener("input", convertir));
   $("gs-nuevo").addEventListener("click", () => abrirGasto(null));
   $("gs-cancelar").addEventListener("click", () => $("dlg-gasto").close());
   $("gs-borrar").addEventListener("click", async () => {
@@ -1117,9 +1158,13 @@ ol{padding-left:20px}li{margin-bottom:6px}
   });
   $("f-gasto").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const usd = $("gs-moneda").value === "USD";
+    if (usd) convertir();
     const datos = { fecha: $("gs-fecha").value, categoria: $("gs-cat").value, monto: +$("gs-monto").value || 0, nota: $("gs-nota").value.trim() || null };
+    if (usd) Object.assign(datos, { moneda: "USD", monto_usd: +$("gs-usd").value || 0, cotizacion: +$("gs-cot").value || 0, tipo_dolar: $("gs-tipo").value });
+    else Object.assign(datos, { moneda: "ARS", monto_usd: null, cotizacion: null, tipo_dolar: null });
     const { error } = gastoEdit ? await db.from("gastos").update(datos).eq("id", gastoEdit) : await db.from("gastos").insert(datos);
-    if (error) { toast(/gastos|relation/i.test(error.message || "") ? "Falta correr sakura-gastos.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
+    if (error) { toast(/gastos|relation|moneda|cotizacion|monto_usd|tipo_dolar/i.test(error.message || "") ? "Falta correr sakura-gastos.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
     $("dlg-gasto").close(); toast(gastoEdit ? "Gasto actualizado" : "Gasto guardado"); cargar();
   });
   function pintarGastos() {
@@ -1137,6 +1182,7 @@ ol{padding-left:20px}li{margin-bottom:6px}
     $("gs-cats").innerHTML = porCat.length ? porCat.map(([c, n]) => `<div class="bar"><span>${esc(c)}</span><div class="track"><div class="fill" style="width:${(n / mx * 100).toFixed(1)}%"></div></div><span class="v">${peso(n)}</span></div>`).join("") : `<div class="empty">Todavía no cargaste gastos este año.</div>`;
     $("gs-lista").innerHTML = GASTOS.length ? GASTOS.map((g) => `<div class="row">
       <div class="t"><strong>${peso(g.monto)}</strong><span class="pill devuelto">${esc(g.categoria)}</span><span class="meta">${esc(corto(g.fecha))}</span></div>
+      ${g.moneda === "USD" ? `<div class="meta">US$ ${(+g.monto_usd || 0).toLocaleString("es-AR")} · dólar ${esc(g.tipo_dolar === "bolsa" ? "MEP" : g.tipo_dolar || "")} a ${peso(g.cotizacion)}</div>` : ""}
       ${g.nota ? `<div class="meta">${esc(g.nota)}</div>` : ""}
       <div class="acts"><button class="ghost small" data-gasto="${g.id}">Editar</button></div></div>`).join("") : `<div class="empty">Cargá acá lo que gastás: publicidad, compra de vestidos, alquiler del local, tintorería…</div>`;
   }
