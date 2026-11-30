@@ -501,8 +501,19 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .rt-note { text-align: center; font-size: 14px; line-height: 1.5; margin: 12px 0 0; color: var(--ink); }
 @media (max-width: 420px) { .st-line { flex-basis: 40px; } .rt-stepper { gap: 8px; font-size: 15px; } .seg { gap: 8px; } .seg button { padding: 0 10px; font-size: 14.5px; white-space: nowrap; } .rt-card { gap: 12px; padding: 14px; } .rt-ic { padding-right: 12px; } .rt-card-tx span { font-size: 13px; } }
 </style>
+<!-- Meta Pixel: pegá el ID entre las comillas -->
+<script>
+window.META_PIXEL_ID = "1028194606221351";
+if (window.META_PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', window.META_PIXEL_ID);
+  fbq('track', 'PageView');
+}
+function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos || {}); } catch (e) {} }
+</script>
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1028194606221351&amp;ev=PageView&amp;noscript=1"></noscript>
 
 <header class="top">
   <div class="wrap">
@@ -1207,6 +1218,7 @@ const VESTIDOS = [
 /* ============================= */
 
 const waLink = (msg) => WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg) : "#contacto";
+document.getElementById("wa-float").addEventListener("click", () => px("Contact", { content_name: "botón WhatsApp" }));
 document.getElementById("wa-float").href = waLink("Hola Sakura! 🌸 Quería hacer una consulta sobre el alquiler de vestidos.");
 document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(a.dataset.wa); });
 if (WHATSAPP) document.getElementById("wa-text").textContent = "+" + WHATSAPP;
@@ -1364,6 +1376,7 @@ const vd = document.getElementById("vd");
 let vdSel = null;
 function abrirVestido(v, ci) {
   vdSel = { v, ci: ci || 0, pi: 0 };
+  px("ViewContent", { content_name: v.nombre, content_category: "vestido", value: v.precio || 0, currency: "ARS" });
   pintarFicha();
   if (!vd.open) {
     if (vd.showModal) vd.showModal(); else vd.setAttribute("open", "");
@@ -1407,8 +1420,8 @@ document.getElementById("vd-in").addEventListener("click", e => {
   const sw = e.target.closest("[data-vdc]");
   if (sw) { vdSel.ci = +sw.dataset.vdc; vdSel.pi = 0; registrar("color", v, (vs[vdSel.ci] || {}).color); pintarFicha(); }
 });
-document.getElementById("vd-compra").addEventListener("click", () => { if (vdSel) registrar("compra", vdSel.v, (variants(vdSel.v)[vdSel.ci] || {}).color); });
-document.getElementById("vd-wa").addEventListener("click", () => { if (vdSel) registrar("consulta", vdSel.v, (variants(vdSel.v)[vdSel.ci] || {}).color); });
+document.getElementById("vd-compra").addEventListener("click", () => { if (vdSel) px("Lead", { content_name: vdSel.v.nombre, content_category: "compra" }); if (vdSel) registrar("compra", vdSel.v, (variants(vdSel.v)[vdSel.ci] || {}).color); });
+document.getElementById("vd-wa").addEventListener("click", () => { if (vdSel) px("Contact", { content_name: vdSel.v.nombre }); if (vdSel) registrar("consulta", vdSel.v, (variants(vdSel.v)[vdSel.ci] || {}).color); });
 document.getElementById("vd-res").addEventListener("click", () => {
   if (!vdSel) return;
   const c = variants(vdSel.v)[vdSel.ci] || {}, campo = document.getElementById("t-color");
@@ -1568,6 +1581,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
   }));
   // guarda el pedido en el panel (si la base está conectada); WhatsApp se abre igual
   let ultimo = "";
+  send.addEventListener("click", () => { px("Schedule", { content_name: "turno de prueba" }); });
   send.addEventListener("click", () => {
     const cfg = window.SAKURA_SUPABASE || {};
     if (!dia || !hora || !cfg.url || !cfg.key || !window.supabase) return;
