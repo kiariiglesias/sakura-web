@@ -152,6 +152,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <button class="tab" data-v="vestidos">Vestidos</button>
       <button class="tab" data-v="ventas">Ventas</button>
       <button class="tab" data-v="interes">Más vistos</button>
+      <button class="tab" data-v="gastos">Gastos</button>
       <button class="tab" data-v="ganancias">Ganancias</button>
     </nav>
     <button class="ghost small" id="logout">Salir</button>
@@ -257,6 +258,16 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       </div>
     </section>
 
+    <!-- GASTOS -->
+    <section class="view" id="v-gastos">
+      <div class="head"><h2>Gastos</h2><span class="sp"></span>
+        <button class="btn" id="gs-nuevo">+ Nuevo gasto</button>
+      </div>
+      <div class="grid g4" id="gs-stats"></div>
+      <div class="card" style="margin-top:16px"><h3>Por categoría este año</h3><div class="bars" id="gs-cats" style="margin-top:12px"></div></div>
+      <div class="list" id="gs-lista" style="margin-top:16px"></div>
+    </section>
+
     <!-- GANANCIAS -->
     <section class="view" id="v-ganancias">
       <div class="head"><h2>Ganancias</h2><span class="sp"></span>
@@ -267,9 +278,14 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
         <div class="card"><h3>Ingresos por mes</h3><div class="bars" id="g-meses" style="margin-top:12px"></div></div>
         <div class="card"><h3>Vestidos más alquilados</h3><div class="bars" id="g-top" style="margin-top:12px"></div></div>
       </div>
+      <div class="card" style="margin-top:16px"><h3>¿De dónde vienen las clientas?</h3>
+        <p class="empty" style="margin:4px 0 10px">Según lo que contestan en "¿Cómo nos conociste?" al pedir turno (y lo que cargues en cada alquiler o venta).</p>
+        <div style="overflow-x:auto"><table id="g-origen"></table></div>
+        <div class="nota-dev" id="g-publi" style="margin-top:12px"></div>
+      </div>
       <div class="card" style="margin-top:16px"><h3>Detalle por mes</h3>
         <div style="overflow-x:auto"><table id="g-tabla" style="margin-top:8px"></table></div>
-        <p class="empty" style="margin-top:8px">Ingresos = alquileres no cancelados (por fecha de retiro) + señas que quedaron de cancelaciones + descuentos de garantía + ventas de vestidos.</p>
+        <p class="empty" style="margin-top:8px">Ingresos = alquileres no cancelados (por fecha de retiro) + señas que quedaron de cancelaciones + descuentos de garantía + ventas de vestidos. Ganancia = ingresos − gastos.</p>
       </div>
     </section>
   </div>
@@ -299,6 +315,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <label class="f">Alquiler ($)<input id="f-precio" type="number" min="0" step="1000" required></label>
       <label class="f">Seña ($)<input id="f-sena" type="number" min="0" step="1000" value="0"></label>
       <label class="f">Garantía ($)<input id="f-garantia" type="number" min="0" step="1000" value="50000"></label>
+      <label class="f">¿Cómo nos conoció?<select id="f-origen"><option value="">—</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
       <label class="f">Medio de pago<select id="f-pago"><option value="">—</option><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select></label>
       <label class="f">Estado<select id="f-estado"><option value="reservado">Reservado</option><option value="retirado">Retirado</option><option value="devuelto">Devuelto</option><option value="cancelado">Cancelado</option></select></label>
       <label class="chk"><input type="checkbox" id="f-pagado"> Pagó el total</label>
@@ -338,6 +355,24 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   </form>
 </dialog>
 
+<dialog id="dlg-gasto">
+  <form id="f-gasto" method="dialog">
+    <h2 style="font-size:28px" id="gs-titulo">Nuevo gasto</h2>
+    <div class="fgrid" style="margin-top:14px">
+      <label class="f">Fecha<input id="gs-fecha" type="date" required></label>
+      <label class="f">Categoría<select id="gs-cat" required><option>Publicidad</option><option>Compra de vestidos</option><option>Alquiler del local</option><option>Tintorería y arreglos</option><option>Otros</option></select></label>
+      <label class="f">Monto ($)<input id="gs-monto" type="number" min="0" step="100" required></label>
+      <label class="f">Detalle<input id="gs-nota" placeholder="Ej: anuncio de Instagram, semana 1"></label>
+    </div>
+    <div class="dlg-acts">
+      <button type="button" class="ghost danger" id="gs-borrar" hidden>Borrar</button>
+      <span style="flex:1"></span>
+      <button type="button" class="ghost" id="gs-cancelar">Cancelar</button>
+      <button type="submit" class="btn">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dlg-venta">
   <form id="f-venta" method="dialog">
     <h2 style="font-size:28px" id="vt-titulo">Nueva venta</h2>
@@ -351,6 +386,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <div class="nota-dev full" id="vt-sug"></div>
       <label class="f">Clienta<input id="vt-clienta"></label>
       <label class="f">Teléfono<input id="vt-tel" inputmode="tel"></label>
+      <label class="f">¿Cómo nos conoció?<select id="vt-origen"><option value="">—</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
       <label class="f">Medio de pago<select id="vt-pago"><option value="">—</option><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select></label>
       <label class="f full">Notas<textarea id="vt-notas" rows="2"></textarea></label>
       <label class="chk full" id="vt-baja-l"><input type="checkbox" id="vt-baja" checked> Sacarlo de alquiler en el panel</label>
@@ -473,7 +509,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   $("logout").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
 
   /* ---------- datos ---------- */
-  let TURNOS = [], ALQ = [], CLICS = [], ESTADOS = [], VENTAS = [];
+  let TURNOS = [], ALQ = [], CLICS = [], ESTADOS = [], VENTAS = [], GASTOS = [];
   async function cargar() {
     const [t, a] = await Promise.all([
       db.from("turnos").select("*").order("dia", { ascending: true }).order("hora", { ascending: true }),
@@ -486,6 +522,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     ESTADOS = ve.error ? [] : (ve.data || []);
     const vt = await db.from("ventas").select("*").order("fecha", { ascending: false });
     VENTAS = vt.error ? [] : (vt.data || []);
+    const gs = await db.from("gastos").select("*").order("fecha", { ascending: false });
+    GASTOS = gs.error ? [] : (gs.data || []);
+    if (gs.error) console.warn("gastos (¿corriste sakura-gastos.sql?)", gs.error);
     if (vt.error) console.warn("ventas (¿corriste sakura-ventas.sql?)", vt.error);
     if (ve.error) console.warn("vestido_estado (¿corriste sakura-sistema.sql?)", ve.error);
     const desde = new Date(hoyD); desde.setDate(desde.getDate() - 366);
@@ -494,7 +533,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     if (c.error) console.warn("clics", c.error);
     pintar();
   }
-  function pintar() { pintarHoy(); pintarTurnos(); pintarAlq(); pintarStock(); pintarVentas(); pintarInteres(); pintarGanancias(); }
+  function pintar() { pintarHoy(); pintarTurnos(); pintarAlq(); pintarStock(); pintarVentas(); pintarGastos(); pintarInteres(); pintarGanancias(); }
 
   /* ---------- pestañas ---------- */
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
@@ -556,7 +595,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     const opts = ["pendiente", "confirmado", "vino", "no vino", "cancelado"].map((s) => `<option ${s === t.estado ? "selected" : ""}>${s}</option>`).join("");
     return `<div class="row">
       <div class="t"><strong>${esc(t.hora)} · ${esc(t.nombre || "Sin nombre")}</strong><span class="pill ${esc(t.estado)}">${esc(t.estado)}</span><span class="meta">${t.dia !== HOY ? esc(lindo(t.dia)) : "hoy"}</span></div>
-      <div class="meta">${esc(t.evento || "")}${t.fecha_evento ? " · evento el " + esc(corto(t.fecha_evento)) : ""} · ${compania(t.acompanantes)}${t.busca ? " · busca: " + esc(t.busca) : ""}</div>
+      <div class="meta">${esc(t.evento || "")}${t.fecha_evento ? " · evento el " + esc(corto(t.fecha_evento)) : ""} · ${compania(t.acompanantes)}${t.busca ? " · busca: " + esc(t.busca) : ""}${t.origen ? " · vino por " + esc(t.origen) : ""}</div>
       ${t.nota ? `<div class="meta">“${esc(t.nota)}”</div>` : ""}
       <div class="acts">
         <select class="mini" data-turno-estado="${t.id}" aria-label="Estado del turno">${opts}</select>
@@ -697,11 +736,12 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       $("f-clienta").value = r.clienta || ""; $("f-telefono").value = r.telefono || ""; $("f-talle").value = r.talle || ""; $("f-evento").value = r.evento || "Casamiento";
       $("f-retiro").value = r.fecha_retiro; $("f-devolucion").value = r.fecha_devolucion; $("f-fevento").value = r.fecha_evento || ""; $("f-precio").value = r.precio; $("f-sena").value = r.sena; $("f-garantia").value = r.garantia;
       $("f-estado").value = r.estado; $("f-pagado").checked = !!r.pagado_total; $("f-gdev").checked = !!r.garantia_devuelta; $("f-desc").value = r.descuento_garantia || 0; $("f-notas").value = r.notas || "";
-      $("f-dni").value = r.dni || ""; $("f-ig").value = r.instagram || ""; $("f-dir").value = r.direccion || ""; $("f-pago").value = r.medio_pago || "";
+      $("f-dni").value = r.dni || ""; $("f-ig").value = r.instagram || ""; $("f-dir").value = r.direccion || ""; $("f-pago").value = r.medio_pago || ""; $("f-origen").value = r.origen || "";
     } else {
       $("f-garantia").value = 50000; $("f-sena").value = 0; $("f-desc").value = 0;
       if (desdeTurno) {
         $("f-clienta").value = desdeTurno.nombre || ""; if (desdeTurno.evento) $("f-evento").value = desdeTurno.evento;
+        $("f-origen").value = desdeTurno.origen || "";
         if (desdeTurno.fecha_evento) { $("f-fevento").value = desdeTurno.fecha_evento; $("f-retiro").value = habil(sumarDias(desdeTurno.fecha_evento, -1), -1); $("f-devolucion").value = habil(sumarDias(desdeTurno.fecha_evento, 1), 1); }
         if (desdeTurno.nota) $("f-notas").value = desdeTurno.nota;
       }
@@ -720,12 +760,12 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       talle: $("f-talle").value.trim() || null, evento: $("f-evento").value, fecha_retiro: $("f-retiro").value, fecha_devolucion: $("f-devolucion").value, fecha_evento: $("f-fevento").value || null,
       precio: +$("f-precio").value || 0, sena: +$("f-sena").value || 0, garantia: +$("f-garantia").value || 0, estado: $("f-estado").value,
       pagado_total: $("f-pagado").checked, garantia_devuelta: $("f-gdev").checked, descuento_garantia: +$("f-desc").value || 0, notas: $("f-notas").value.trim() || null,
-      dni: $("f-dni").value.trim() || null, instagram: $("f-ig").value.trim().replace(/^@/, "") || null, direccion: $("f-dir").value.trim() || null, medio_pago: $("f-pago").value || null
+      dni: $("f-dni").value.trim() || null, instagram: $("f-ig").value.trim().replace(/^@/, "") || null, direccion: $("f-dir").value.trim() || null, medio_pago: $("f-pago").value || null, origen: $("f-origen").value || null
     };
     if (fila.fecha_devolucion < fila.fecha_retiro) { toast("La devolución no puede ser antes del retiro"); return; }
     const q = editando ? db.from("alquileres").update(fila).eq("id", editando) : db.from("alquileres").insert(fila);
     const { error } = await q;
-    if (error) { toast(/column|dni|medio_pago|direccion|instagram|fecha_evento/i.test(error.message || "") ? "Falta correr sakura-sistema.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
+    if (error) { toast(/column|dni|medio_pago|direccion|instagram|fecha_evento|origen/i.test(error.message || "") ? "Falta correr sakura-sistema.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
     $("dlg").close(); toast(editando ? "Alquiler actualizado" : "Alquiler guardado"); cargar();
   });
   $("f-borrar").addEventListener("click", async () => {
@@ -768,11 +808,12 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       }
       return; // deja que se abra WhatsApp
     }
-    const t = e.target.closest("[data-turno-alq],[data-turno-borrar],[data-alq-estado],[data-alq-gar],[data-alq-edit],[data-alq-dev],[data-alq-contrato],[data-v-accion],[data-venta],[data-ir]");
+    const t = e.target.closest("[data-turno-alq],[data-turno-borrar],[data-alq-estado],[data-alq-gar],[data-alq-edit],[data-alq-dev],[data-alq-contrato],[data-v-accion],[data-venta],[data-gasto],[data-ir]");
     if (!t) return;
     if (t.dataset.alqDev) { recibir(ALQ.find((x) => String(x.id) === t.dataset.alqDev)); return; }
     if (t.dataset.alqContrato) { contrato(ALQ.find((x) => String(x.id) === t.dataset.alqContrato)); return; }
     if (t.dataset.vAccion) { accionStock(t.dataset.vAccion, +t.dataset.n); return; }
+    if (t.dataset.gasto) { abrirGasto(GASTOS.find((x) => String(x.id) === t.dataset.gasto)); return; }
     if (t.dataset.venta) { abrirVenta(VENTAS.find((x) => String(x.id) === t.dataset.venta)); return; }
     if (t.dataset.ir) { document.querySelector(`.tab[data-v="${t.dataset.ir}"]`).click(); if (t.dataset.filtro) { tFiltro = t.dataset.filtro; marcar("t-filtros", tFiltro); pintarTurnos(); } return; }
     if (t.dataset.turnoAlq) { abrir(null, TURNOS.find((x) => String(x.id) === t.dataset.turnoAlq)); return; }
@@ -987,7 +1028,7 @@ ol{padding-left:20px}li{margin-bottom:6px}
     if (r) {
       $("vt-vestido").value = r.vestido + (r.color ? " · " + r.color : ""); $("vt-talle").value = r.talle || "";
       $("vt-precio").value = r.precio || ""; $("vt-costo").value = r.costo ?? ""; $("vt-clienta").value = r.clienta || "";
-      $("vt-tel").value = r.telefono || ""; $("vt-pago").value = r.medio_pago || ""; $("vt-notas").value = r.notas || "";
+      $("vt-tel").value = r.telefono || ""; $("vt-pago").value = r.medio_pago || ""; $("vt-origen").value = r.origen || ""; $("vt-notas").value = r.notas || "";
     } else if (vv) { $("vt-vestido").value = etiquetaVar(vv); $("vt-talle").value = vv.talle || ""; }
     revisarVenta();
     $("dlg-venta").showModal();
@@ -1021,7 +1062,7 @@ ol{padding-left:20px}li{margin-bottom:6px}
     const [vestido, color] = vv ? [vv.vestido, vv.color] : txt.split(/\s*·\s*/);
     const datos = { vestido: vestido || txt, color: color || null, talle: $("vt-talle").value.trim() || null, fecha: $("vt-fecha").value,
       precio: +$("vt-precio").value || 0, costo: $("vt-costo").value === "" ? null : +$("vt-costo").value,
-      clienta: $("vt-clienta").value.trim() || null, telefono: $("vt-tel").value.trim() || null, medio_pago: $("vt-pago").value || null, notas: $("vt-notas").value.trim() || null };
+      clienta: $("vt-clienta").value.trim() || null, telefono: $("vt-tel").value.trim() || null, medio_pago: $("vt-pago").value || null, origen: $("vt-origen").value || null, notas: $("vt-notas").value.trim() || null };
     const { error } = vendiendo ? await db.from("ventas").update(datos).eq("id", vendiendo) : await db.from("ventas").insert(datos);
     if (error) { toast(/ventas|relation/i.test(error.message || "") ? "Falta correr sakura-ventas.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
     if (!vendiendo && $("vt-baja").checked && vv) {
@@ -1052,6 +1093,52 @@ ol{padding-left:20px}li{margin-bottom:6px}
       <div class="meta"><span class="money">${peso(v.precio)}</span>${v.costo != null ? " · costo " + peso(v.costo) + " · ganancia <span class=\"money\">" + peso(v.precio - v.costo) + "</span>" : ""}${v.clienta ? " · " + esc(v.clienta) : ""}${v.medio_pago ? " · " + esc(v.medio_pago) : ""}</div>
       ${v.notas ? `<div class="meta">“${esc(v.notas)}”</div>` : ""}
       <div class="acts"><button class="ghost small" data-venta="${v.id}">Editar</button>${wa(v.telefono) ? `<a class="ghost small" href="${esc(wa(v.telefono))}" target="_blank" rel="noopener">Chat</a>` : ""}</div></div>`).join("") : `<div class="empty">Todavía no cargaste ventas.</div>`;
+  }
+
+  /* ---------- GASTOS ---------- */
+  const CATS = ["Publicidad", "Compra de vestidos", "Alquiler del local", "Tintorería y arreglos", "Otros"];
+  let gastoEdit = null;
+  function abrirGasto(g) {
+    gastoEdit = g ? g.id : null;
+    $("f-gasto").reset();
+    $("gs-titulo").textContent = g ? "Editar gasto" : "Nuevo gasto";
+    $("gs-borrar").hidden = !g;
+    $("gs-fecha").value = g ? g.fecha : HOY;
+    if (g) { $("gs-cat").value = g.categoria; $("gs-monto").value = g.monto; $("gs-nota").value = g.nota || ""; }
+    $("dlg-gasto").showModal();
+  }
+  $("gs-nuevo").addEventListener("click", () => abrirGasto(null));
+  $("gs-cancelar").addEventListener("click", () => $("dlg-gasto").close());
+  $("gs-borrar").addEventListener("click", async () => {
+    if (!gastoEdit || !confirm("¿Borrar este gasto?")) return;
+    const { error } = await db.from("gastos").delete().eq("id", gastoEdit);
+    if (error) { toast("No se pudo borrar"); return; }
+    $("dlg-gasto").close(); toast("Gasto borrado"); cargar();
+  });
+  $("f-gasto").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const datos = { fecha: $("gs-fecha").value, categoria: $("gs-cat").value, monto: +$("gs-monto").value || 0, nota: $("gs-nota").value.trim() || null };
+    const { error } = gastoEdit ? await db.from("gastos").update(datos).eq("id", gastoEdit) : await db.from("gastos").insert(datos);
+    if (error) { toast(/gastos|relation/i.test(error.message || "") ? "Falta correr sakura-gastos.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
+    $("dlg-gasto").close(); toast(gastoEdit ? "Gasto actualizado" : "Gasto guardado"); cargar();
+  });
+  function pintarGastos() {
+    const anio = String(hoyD.getFullYear()), mes = iso(hoyD).slice(0, 7);
+    const sum = (l) => l.reduce((s2, g) => s2 + (+g.monto || 0), 0);
+    const delAnio = GASTOS.filter((g) => g.fecha.slice(0, 4) === anio);
+    $("gs-stats").innerHTML = [
+      ["Gastado " + anio, peso(sum(delAnio)), delAnio.length + " gastos"],
+      ["Este mes", peso(sum(GASTOS.filter((g) => g.fecha.slice(0, 7) === mes))), MESES[hoyD.getMonth()]],
+      ["Publicidad " + anio, peso(sum(delAnio.filter((g) => g.categoria === "Publicidad"))), "Instagram y Facebook"],
+      ["Compra de vestidos", peso(sum(delAnio.filter((g) => g.categoria === "Compra de vestidos"))), anio]
+    ].map(([l, n, s2]) => `<div class="card stat"><div class="lbl">${l}</div><div class="num" style="font-size:28px">${n}</div><div class="sub">${s2}</div></div>`).join("");
+    const porCat = CATS.map((c) => [c, sum(delAnio.filter((g) => g.categoria === c))]).filter(([, n]) => n);
+    const mx = Math.max(1, ...porCat.map(([, n]) => n));
+    $("gs-cats").innerHTML = porCat.length ? porCat.map(([c, n]) => `<div class="bar"><span>${esc(c)}</span><div class="track"><div class="fill" style="width:${(n / mx * 100).toFixed(1)}%"></div></div><span class="v">${peso(n)}</span></div>`).join("") : `<div class="empty">Todavía no cargaste gastos este año.</div>`;
+    $("gs-lista").innerHTML = GASTOS.length ? GASTOS.map((g) => `<div class="row">
+      <div class="t"><strong>${peso(g.monto)}</strong><span class="pill devuelto">${esc(g.categoria)}</span><span class="meta">${esc(corto(g.fecha))}</span></div>
+      ${g.nota ? `<div class="meta">${esc(g.nota)}</div>` : ""}
+      <div class="acts"><button class="ghost small" data-gasto="${g.id}">Editar</button></div></div>`).join("") : `<div class="empty">Cargá acá lo que gastás: publicidad, compra de vestidos, alquiler del local, tintorería…</div>`;
   }
 
   /* ---------- MÁS VISTOS ---------- */
@@ -1107,10 +1194,15 @@ ol{padding-left:20px}li{margin-bottom:6px}
     const mesActual = iso(hoyD).slice(0, 7);
     const esteMes = ALQ.filter((r) => r.fecha_retiro.slice(0, 7) === mesActual).reduce((s, r) => s + ingreso(r), 0) + VENTAS.filter((v) => v.fecha.slice(0, 7) === mesActual).reduce((s, v) => s + (+v.precio || 0), 0);
     const porCobrar = ALQ.filter((r) => r.estado !== "cancelado").reduce((s, r) => s + saldo(r), 0);
+    const gastosAnio = GASTOS.filter((g) => +g.fecha.slice(0, 4) === sel);
+    const totGastos = gastosAnio.reduce((s, g) => s + (+g.monto || 0), 0);
+    const gastosMes = GASTOS.filter((g) => g.fecha.slice(0, 7) === mesActual).reduce((s, g) => s + (+g.monto || 0), 0);
     const garantias = ALQ.filter((r) => r.estado === "retirado" || garantiaPendiente(r)).reduce((s, r) => s + (r.garantia || 0) - (r.descuento_garantia || 0), 0);
     $("g-stats").innerHTML = [
       ["Ingresos " + sel, peso(total), validos.length + " alquileres · " + ventasAnio.length + " ventas (" + peso(totVentas) + ")"],
-      ["Este mes", peso(esteMes), MESES[hoyD.getMonth()]],
+      ["Gastos " + sel, peso(totGastos), gastosAnio.length + " gastos cargados"],
+      ["Ganancia " + sel, peso(total - totGastos), "ingresos − gastos"],
+      ["Este mes", peso(esteMes - gastosMes), "entró " + peso(esteMes) + " · gastaste " + peso(gastosMes)],
       ["Falta cobrar", peso(porCobrar), "saldos de alquileres"],
       ["Garantías en tu poder", peso(garantias), "a devolver"]
     ].map(([l, n, s]) => `<div class="card stat"><div class="lbl">${l}</div><div class="num" style="font-size:28px">${n}</div><div class="sub">${s}</div></div>`).join("");
@@ -1120,10 +1212,11 @@ ol{padding-left:20px}li{margin-bottom:6px}
       const tu = TURNOS.filter((t) => t.dia.slice(0, 7) === sel + "-" + pad(i + 1));
       const vs = ventasAnio.filter((v) => +v.fecha.slice(5, 7) === i + 1);
       const pv = vs.reduce((s, v) => s + (+v.precio || 0), 0);
-      return { m, n: rs.filter((r) => r.estado !== "cancelado").length, canc: rs.filter((r) => r.estado === "cancelado").length, plata: rs.reduce((s, r) => s + ingreso(r), 0) + pv, ventas: vs.length, pv, turnos: tu.length, vinieron: tu.filter((t) => t.estado === "vino").length };
+      const gm = gastosAnio.filter((g) => +g.fecha.slice(5, 7) === i + 1).reduce((s, g) => s + (+g.monto || 0), 0);
+      return { m, gm, n: rs.filter((r) => r.estado !== "cancelado").length, canc: rs.filter((r) => r.estado === "cancelado").length, plata: rs.reduce((s, r) => s + ingreso(r), 0) + pv, ventas: vs.length, pv, turnos: tu.length, vinieron: tu.filter((t) => t.estado === "vino").length };
     });
     const max = Math.max(1, ...meses.map((x) => x.plata));
-    const conDatos = meses.filter((x) => x.plata || x.turnos);
+    const conDatos = meses.filter((x) => x.plata || x.turnos || x.gm);
     $("g-meses").innerHTML = conDatos.length ? conDatos.map((x) => `<div class="bar"><span style="text-transform:capitalize">${x.m}</span><div class="track"><div class="fill" style="width:${(x.plata / max * 100).toFixed(1)}%"></div></div><span class="v">${peso(x.plata)}</span></div>`).join("") : `<div class="empty">Todavía no hay alquileres este año.</div>`;
 
     const cuenta = {};
@@ -1132,9 +1225,27 @@ ol{padding-left:20px}li{margin-bottom:6px}
     const maxN = Math.max(1, ...top.map(([, v]) => v.n));
     $("g-top").innerHTML = top.length ? top.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${(v.n / maxN * 100).toFixed(1)}%"></div></div><span class="v">${v.n} · ${peso(v.plata)}</span></div>`).join("") : `<div class="empty">Cuando cargues alquileres, acá vas a ver cuáles salen más.</div>`;
 
-    $("g-tabla").innerHTML = `<thead><tr><th>Mes</th><th class="n">Turnos</th><th class="n">Vinieron</th><th class="n">Alquileres</th><th class="n">Cancelados</th><th class="n">Ventas</th><th class="n">Ingresos</th></tr></thead><tbody>`
-      + meses.map((x) => `<tr><td style="text-transform:capitalize">${x.m}</td><td class="n">${x.turnos}</td><td class="n">${x.vinieron}</td><td class="n">${x.n}</td><td class="n">${x.canc}</td><td class="n">${x.ventas ? x.ventas + " · " + peso(x.pv) : 0}</td><td class="n">${peso(x.plata)}</td></tr>`).join("")
-      + `<tr><th>Total</th><th class="n">${meses.reduce((s, x) => s + x.turnos, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.vinieron, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.n, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.canc, 0)}</th><th class="n">${ventasAnio.length}</th><th class="n">${peso(total)}</th></tr></tbody>`;
+    $("g-tabla").innerHTML = `<thead><tr><th>Mes</th><th class="n">Turnos</th><th class="n">Vinieron</th><th class="n">Alquileres</th><th class="n">Cancelados</th><th class="n">Ventas</th><th class="n">Ingresos</th><th class="n">Gastos</th><th class="n">Ganancia</th></tr></thead><tbody>`
+      + meses.map((x) => `<tr><td style="text-transform:capitalize">${x.m}</td><td class="n">${x.turnos}</td><td class="n">${x.vinieron}</td><td class="n">${x.n}</td><td class="n">${x.canc}</td><td class="n">${x.ventas ? x.ventas + " · " + peso(x.pv) : 0}</td><td class="n">${peso(x.plata)}</td><td class="n">${peso(x.gm)}</td><td class="n" style="font-weight:600;color:${x.plata - x.gm < 0 ? "var(--bad)" : "inherit"}">${peso(x.plata - x.gm)}</td></tr>`).join("")
+      + `<tr><th>Total</th><th class="n">${meses.reduce((s, x) => s + x.turnos, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.vinieron, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.n, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.canc, 0)}</th><th class="n">${ventasAnio.length}</th><th class="n">${peso(total)}</th><th class="n">${peso(totGastos)}</th><th class="n">${peso(total - totGastos)}</th></tr></tbody>`;
+
+    // de dónde vienen
+    const turnosAnio = TURNOS.filter((t) => +t.dia.slice(0, 4) === sel);
+    const canales = {};
+    const canal = (k) => (canales[k || "Sin dato"] = canales[k || "Sin dato"] || { turnos: 0, vinieron: 0, alq: 0, ventas: 0, plata: 0 });
+    turnosAnio.forEach((t) => { const c = canal(t.origen); c.turnos++; if (t.estado === "vino") c.vinieron++; });
+    validos.forEach((r) => { const c = canal(r.origen); c.alq++; c.plata += ingreso(r); });
+    ventasAnio.forEach((v) => { const c = canal(v.origen); c.ventas++; c.plata += +v.precio || 0; });
+    const filas = Object.entries(canales).sort((a, b) => (a[0] === "Sin dato") - (b[0] === "Sin dato") || b[1].plata - a[1].plata || b[1].turnos - a[1].turnos);
+    $("g-origen").innerHTML = filas.length ? `<thead><tr><th>Canal</th><th class="n">Turnos</th><th class="n">Vinieron</th><th class="n">Alquileres</th><th class="n">Ventas</th><th class="n">Ingresos</th></tr></thead><tbody>`
+      + filas.map(([k, c]) => `<tr><td>${esc(k)}</td><td class="n">${c.turnos}</td><td class="n">${c.vinieron}</td><td class="n">${c.alq}</td><td class="n">${c.ventas}</td><td class="n">${peso(c.plata)}</td></tr>`).join("") + `</tbody>`
+      : `<tbody><tr><td class="empty">Cuando las clientas contesten "¿Cómo nos conociste?", acá vas a ver de dónde vienen.</td></tr></tbody>`;
+    const publi = gastosAnio.filter((g) => g.categoria === "Publicidad").reduce((s, g) => s + (+g.monto || 0), 0);
+    const redes = ["Instagram", "Facebook"].reduce((s, k) => s + (canales[k] ? canales[k].plata : 0), 0);
+    const turnosRedes = ["Instagram", "Facebook"].reduce((s, k) => s + (canales[k] ? canales[k].turnos : 0), 0);
+    $("g-publi").innerHTML = publi
+      ? `<strong>Publicidad ${sel}:</strong> gastaste ${peso(publi)} · las clientas de Instagram y Facebook dejaron ${peso(redes)}` + (turnosRedes ? ` · cada turno de redes te costó ${peso(Math.round(publi / turnosRedes))}` : "") + `<br><strong>${redes >= publi ? "Por cada $1 de publicidad volvieron $" + (redes / publi).toFixed(1).replace(".", ",") : "Todavía no recuperaste lo que pusiste en publicidad"}</strong> <span style="color:var(--ink-soft)">(incluye clientas de redes que quizás llegaron sin anuncio)</span>`
+      : `Cargá lo que gastás en publicidad en la pestaña <strong>Gastos</strong> (categoría "Publicidad") y acá vas a ver si te rinde.`;
   }
 
   db.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { $("app").hidden = true; $("login").hidden = false; } });

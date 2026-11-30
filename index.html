@@ -689,6 +689,8 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
             <button type="button" role="radio" aria-checked="false" data-con="1">Con acompañante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div></div>
         <input type="hidden" id="t-color" value="">
+        <div class="field full"><label for="t-origen">¿Cómo nos conociste?</label>
+          <select id="t-origen"><option value="">Elegí una opción</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></div>
         <div class="field full"><label for="t-nota">¿Algo más?</label><textarea id="t-nota" placeholder="Ej.: me gustan los vestidos con espalda descubierta"></textarea></div>
         <div class="full">
           <a class="rt-wa" id="t-send" href="#turnos" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.5-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>Pedir turno por WhatsApp</a>
@@ -1503,7 +1505,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
 
 /* turno por WhatsApp con calendario */
 (function () {
-  const ids = ["t-nombre", "t-evento", "t-fecha", "t-con", "t-color", "t-nota"];
+  const ids = ["t-nombre", "t-evento", "t-fecha", "t-con", "t-color", "t-origen", "t-nota"];
   const send = document.getElementById("t-send"), hint = document.getElementById("t-hint");
   const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -1558,6 +1560,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
       "Evento: " + v["t-evento"] + (fecha ? " (" + fecha + ")" : ""),
       !v["t-con"] ? "Vengo sola" : "Vengo con acompañante",
       v["t-color"] && v["t-color"],
+      v["t-origen"] && "Los conocí por: " + v["t-origen"],
       v["t-nota"] && v["t-nota"],
     ].filter(Boolean);
     send.href = waLink(lines.join("\n"));
@@ -1588,9 +1591,17 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     const v = Object.fromEntries(ids.map(id => [id, document.getElementById(id).value.trim()]));
     const fila = { dia: key(dia), hora, nombre: v["t-nombre"] || null, evento: v["t-evento"] || null, fecha_evento: v["t-fecha"] || null,
       acompanantes: +v["t-con"] || 0, busca: v["t-color"] || null, nota: v["t-nota"] || null,
-      sena: "pendiente" };
+      sena: "pendiente", origen: v["t-origen"] || null };
     const firma = JSON.stringify(fila); if (firma === ultimo) return; ultimo = firma;
-    try { window.supabase.createClient(cfg.url, cfg.key).from("turnos").insert(fila).then(r => { if (r.error) console.warn(r.error); }); } catch (e) { console.warn(e); }
+    try {
+      const c = window.supabase.createClient(cfg.url, cfg.key);
+      c.from("turnos").insert(fila).then(r => {
+        if (!r.error) return;
+        console.warn(r.error);
+        // si la base todavía no tiene la columna "origen", lo guarda igual sin ese dato
+        if (/origen/i.test(r.error.message || "")) { const f2 = Object.assign({}, fila); delete f2.origen; c.from("turnos").insert(f2); }
+      });
+    } catch (e) { console.warn(e); }
   });
   cal(); slots(); build();
 })();
