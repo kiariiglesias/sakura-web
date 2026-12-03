@@ -339,8 +339,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     <p class="empty" style="margin:4px 0 0">Para cargar turnos que te pidieron por WhatsApp o en persona.</p>
     <div class="fgrid">
       <label class="f">Día<input id="ft-dia" type="date" required></label>
-      <label class="f">Hora<select id="ft-hora" required><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>18:00</option><option>19:00</option></select></label>
+      <label class="f">Hora<select id="ft-hora" required><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>19:00</option></select></label>
       <label class="f">Nombre<input id="ft-nombre" required></label>
+      <label class="f">WhatsApp<input id="ft-tel" inputmode="tel" placeholder="11 2345 6789"></label>
       <label class="f">Evento<select id="ft-evento"><option>Casamiento</option><option>15</option><option>Egresados</option><option>Fiesta</option><option>Otro</option></select></label>
       <label class="f">Fecha del evento<input id="ft-fecha" type="date"></label>
       <label class="f">¿Viene con alguien?<select id="ft-con"><option value="0">Viene sola</option><option value="1">Con 1 persona</option><option value="2">Con 2 personas</option><option value="3">Con 3 o más</option></select></label>
@@ -462,7 +463,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   const enDias = (s) => Math.round((parse(s) - hoyD) / 864e5);
   const rel = (s) => s === HOY ? "hoy" : s === MANANA ? "mañana" : "el " + lindo(s);
   const LUGAR = "Residencias del Lago, Puertos del Lago, Unidad 006";
-  const HORARIO = "de lunes a sábado de 10 a 14 o de 18 a 20 hs";
+  const HORARIO = "todos los días (también domingos y feriados) de 9 a 20 hs";
 
   const cfg = window.SAKURA_SUPABASE || {};
   if (!cfg.url || !cfg.key || !window.supabase) { $("setup").hidden = false; return; }
@@ -578,7 +579,12 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     $("hoy-avisar").innerHTML = porAvisar.length ? porAvisar.map(([r, ms]) => `<div class="row">
       <div class="t"><strong>${esc(r.clienta)}</strong><span class="meta">${esc(r.vestido)}${r.color ? " · " + esc(r.color) : ""}</span></div>
       <div class="meta">${ms.map(([k]) => k === "retiro" ? "Retira " + rel(r.fecha_retiro) : k === "devolucion" ? "Devuelve " + rel(r.fecha_devolucion) : "Tenía que devolver el " + corto(r.fecha_devolucion)).join(" · ")}</div>
-      <div class="acts">${ms.map((m) => botonAviso(r, m)).join("")}</div></div>`).join("") : `<div class="empty">No hay que avisarle a nadie por ahora ✨</div>`;
+      <div class="acts">${ms.map((m) => botonAviso(r, m)).join("")}</div></div>`).join("") : "";
+    const turnosAvisar = TURNOS.map((t) => [t, msjTurno(t).filter(([k]) => k === "t-recordar" && !(t.avisos || []).includes(k))]).filter(([, m]) => m.length);
+    $("hoy-avisar").innerHTML += turnosAvisar.map(([t, ms]) => `<div class="row">
+      <div class="t"><strong>${esc(t.nombre || "Sin nombre")}</strong><span class="meta">Turno ${rel(t.dia)} a las ${esc(t.hora)}</span></div>
+      <div class="acts">${ms.map((m) => botonTurno(t, m)).join("")}</div></div>`).join("");
+    if (!$("hoy-avisar").innerHTML) $("hoy-avisar").innerHTML = `<div class="empty">No hay que avisarle a nadie por ahora ✨</div>`;
 
     const pend = [
       ...ALQ.filter(atrasado),
@@ -604,10 +610,28 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       ${t.nota ? `<div class="meta">“${esc(t.nota)}”</div>` : ""}
       <div class="acts">
         <select class="mini" data-turno-estado="${t.id}" aria-label="Estado del turno">${opts}</select>
+        ${msjTurno(t).map((m) => botonTurno(t, m)).join("")}
+        <button class="ghost small" data-turno-tel="${t.id}">${telTurno(t) ? "📞 " + esc(telTurno(t)) : "📞 Agregar teléfono"}</button>
         <button class="ghost small" data-turno-alq="${t.id}">Pasar a alquiler</button>
         <button class="ghost small danger" data-turno-borrar="${t.id}">Borrar</button>
       </div></div>`;
   }
+  /* mensajes de WhatsApp para turnos */
+  const telTurno = (t) => t.telefono || ((String(t.nota || "").match(/(\+?\d[\d\s-]{7,}\d)/) || [])[1] || "").trim();
+  function msjTurno(t) {
+    const n = (t.nombre || "").trim().split(/\s+/)[0] || "";
+    const out = [], d = enDias(t.dia);
+    const activo = t.estado === "pendiente" || t.estado === "confirmado";
+    if (t.estado === "pendiente" && d >= 0) out.push(["t-confirmar", "Confirmar turno", `Hola ${n}! 🌸 Te escribo de Sakura para confirmar tu turno ${rel(t.dia)} a las ${t.hora} hs en ${LUGAR}.\n\n¿Me confirmás que venís? Respondé *SÍ* para confirmar o avisame si necesitás cambiarlo 💗`]);
+    if (activo && (d === 0 || d === 1)) out.push(["t-recordar", "Recordar turno", `Hola ${n}! 🌸 Te recuerdo tu turno ${rel(t.dia)} a las ${t.hora} hs en Sakura (${LUGAR}).\n\nSi podés, traé los zapatos que pensás usar en tu evento 👠 Si no vas a poder venir avisame así le doy el lugar a otra clienta. ¡Te esperamos! 💗`]);
+    if (t.estado === "no vino") out.push(["t-reprogramar", "Ofrecer otro día", `Hola ${n}! 🌸 Te esperábamos en Sakura. ¿Querés que te reserve otro día para probarte los vestidos? Tengo turnos libres esta semana 💗`]);
+    if (t.estado === "vino") out.push(["t-gracias", "Agradecer visita", `Hola ${n}! Gracias por venir a Sakura 🌸 Si te quedaste pensando en algún vestido, avisame y te lo reservo para tu fecha 💗`]);
+    return out;
+  }
+  const botonTurno = (t, [k, label, texto]) => {
+    const hecho = (t.avisos || []).includes(k);
+    return `<a class="ghost small wa${hecho ? " hecho" : ""}" href="${esc(wa(telTurno(t), texto))}" target="_blank" rel="noopener" data-taviso="${t.id}" data-k="${k}">${hecho ? "✓ " : "📲 "}${esc(label)}</a>`;
+  };
   function pintarTurnos() {
     let l = TURNOS.slice();
     if (tFiltro === "proximos") l = l.filter((t) => t.dia >= HOY && t.estado !== "cancelado");
@@ -708,8 +732,8 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     colores();
   });
   $("f-color").addEventListener("change", datosColor);
-  // día que abre el showroom (lunes a sábado)
-  const habil = (s2, paso) => { let d = s2; while (parse(d).getDay() === 0) d = sumarDias(d, paso); return d; };
+  // el showroom abre todos los días (también domingos y feriados)
+  const habil = (s2) => s2;
   $("f-fevento").addEventListener("change", () => {
     const ev = $("f-fevento").value; if (!ev) return;
     $("f-retiro").value = habil(sumarDias(ev, -1), -1);
@@ -787,8 +811,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     e.preventDefault();
     const fila = { dia: $("ft-dia").value, hora: $("ft-hora").value, nombre: $("ft-nombre").value.trim(), evento: $("ft-evento").value,
       fecha_evento: $("ft-fecha").value || null, acompanantes: +$("ft-con").value || 0, busca: $("ft-busca").value.trim() || null,
-      nota: $("ft-nota").value.trim() || null, estado: $("ft-estado").value };
-    const { error } = await db.from("turnos").insert(fila);
+      nota: $("ft-nota").value.trim() || null, estado: $("ft-estado").value, telefono: $("ft-tel").value.trim() || null };
+    let { error } = await db.from("turnos").insert(fila);
+    if (error && /telefono/i.test(error.message || "")) { delete fila.telefono; ({ error } = await db.from("turnos").insert(fila)); }
     if (error) { toast("No se pudo guardar el turno"); console.error(error); return; }
     $("dlg-t").close(); toast("Turno agregado"); cargar();
   });
@@ -803,6 +828,26 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     toast("Turno: " + s.value); cargar();
   });
   document.addEventListener("click", async (e) => {
+    const tav = e.target.closest("[data-taviso]");
+    if (tav) {
+      const t = TURNOS.find((x) => String(x.id) === tav.dataset.taviso);
+      if (t && !(t.avisos || []).includes(tav.dataset.k)) {
+        t.avisos = [...(t.avisos || []), tav.dataset.k];
+        const cambio = { avisos: t.avisos };
+        db.from("turnos").update(cambio).eq("id", t.id).then(({ error }) => { if (error) console.warn(error); });
+        setTimeout(pintar, 400);
+      }
+      return;
+    }
+    const tt = e.target.closest("[data-turno-tel]");
+    if (tt) {
+      const t = TURNOS.find((x) => String(x.id) === tt.dataset.turnoTel); if (!t) return;
+      const v = prompt("WhatsApp de " + (t.nombre || "la clienta") + " (ej: 11 2345 6789)", telTurno(t) || "");
+      if (v === null) return;
+      const { error } = await db.from("turnos").update({ telefono: v.trim() || null }).eq("id", t.id);
+      if (error) { toast(/telefono/i.test(error.message || "") ? "Falta correr sakura-recordatorios.sql en Supabase" : "No se pudo guardar"); return; }
+      toast("Teléfono guardado"); cargar(); return;
+    }
     const av = e.target.closest("[data-aviso]");
     if (av) {
       const r = ALQ.find((x) => String(x.id) === av.dataset.aviso);

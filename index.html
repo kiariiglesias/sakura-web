@@ -638,6 +638,7 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
     <div class="wrap">
       <div class="sec-head"><span class="num">v.</span><h2>Preguntas frecuentes</h2></div>
       <details><summary>¿Con cuánta anticipación reservo?</summary><p>Lo ideal es dos a cuatro semanas antes del evento, sobre todo en temporada de fiestas. Si es para esta semana, escribinos igual y vemos qué hay disponible.</p></details>
+      <details><summary>¿Abren los domingos y feriados?</summary><p>¡Sí! Atendemos todos los días, de lunes a lunes, incluso domingos y feriados, con turnos de 9 a 20 hs.</p></details>
       <details><summary>¿El turno de prueba tiene costo?</summary><p>No, es gratis. Solo te guardamos el horario para que te atendamos con tiempo. Si no podés venir, avisanos por WhatsApp así se lo damos a otra clienta.</p></details>
       <details><summary>¿Qué pasa si el vestido se mancha o se rompe?</summary><p>Las manchas comunes y el desgaste normal los cubre la tintorería. Si hay un daño que no se puede reparar, se descuenta del depósito según el contrato.</p></details>
       <details><summary>¿Y si no me queda bien?</summary><p>Por eso te probás antes de reservar. Si necesita un ajuste chico, lo consultamos en el turno.</p></details>
@@ -662,7 +663,7 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
           <div class="slot-group"><small>Tarde</small><div class="slot-row" id="slots-pm"></div></div>
         </div>
       </div>
-      <p class="rt-horario">Lunes a sábado de 10 a 14 y de 18 a 20 hs.</p>
+      <p class="rt-horario"><strong>Abrimos todos los días, también domingos y feriados.</strong> Turnos de 9 a 20 hs.</p>
       <button type="button" class="rt-cont" id="rt-cont" disabled>Continuar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="rt-paso" id="rt-p2" hidden>
@@ -678,7 +679,8 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
         <button type="button" class="rt-edit" id="rt-back">Editar</button>
       </div>
       <form class="tform t2" id="turno-form" novalidate>
-        <div class="field full"><label for="t-nombre">Tu nombre</label><input id="t-nombre" type="text" autocomplete="given-name"></div>
+        <div class="field"><label for="t-nombre">Tu nombre</label><input id="t-nombre" type="text" autocomplete="given-name"></div>
+        <div class="field"><label for="t-tel">Tu WhatsApp</label><input id="t-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Para recordarte el turno"></div>
         <div class="field"><label for="t-evento">Tipo de evento</label>
           <select id="t-evento"><option>Casamiento</option><option>15</option><option>Egresados</option><option>Fiesta</option><option>Otro</option></select></div>
         <div class="field"><label for="t-fecha">Fecha de tu evento</label><input id="t-fecha" type="date"></div>
@@ -763,8 +765,8 @@ const LINK_SENA = "https://mpago.li/1KmvLfm";
 const ALIAS_SENA = "kiarita2022";
 // Turnos: primer día de atención, días cerrados (0 = domingo … 6 = sábado) y horarios de inicio
 const APERTURA = "2026-12-01";
-const DIAS_CERRADOS = [0];
-const HORARIOS = ["10:00", "11:00", "12:00", "13:00", "18:00", "19:00"];
+const DIAS_CERRADOS = [];
+const HORARIOS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "19:00"];
 // Mostrar catálogo, accesorios y panel de vestidos (true / false)
 const MOSTRAR_CATALOGO = true;
 // Usuario de Instagram sin @. Ej: "sakura.vestidos"
@@ -1505,7 +1507,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
 
 /* turno por WhatsApp con calendario */
 (function () {
-  const ids = ["t-nombre", "t-evento", "t-fecha", "t-con", "t-color", "t-origen", "t-nota"];
+  const ids = ["t-nombre", "t-tel", "t-evento", "t-fecha", "t-con", "t-color", "t-origen", "t-nota"];
   const send = document.getElementById("t-send"), hint = document.getElementById("t-hint");
   const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -1591,7 +1593,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     const v = Object.fromEntries(ids.map(id => [id, document.getElementById(id).value.trim()]));
     const fila = { dia: key(dia), hora, nombre: v["t-nombre"] || null, evento: v["t-evento"] || null, fecha_evento: v["t-fecha"] || null,
       acompanantes: +v["t-con"] || 0, busca: v["t-color"] || null, nota: v["t-nota"] || null,
-      sena: "pendiente", origen: v["t-origen"] || null };
+      sena: "pendiente", origen: v["t-origen"] || null, telefono: v["t-tel"] || null };
     const firma = JSON.stringify(fila); if (firma === ultimo) return; ultimo = firma;
     try {
       const c = window.supabase.createClient(cfg.url, cfg.key);
@@ -1599,7 +1601,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
         if (!r.error) return;
         console.warn(r.error);
         // si la base todavía no tiene la columna "origen", lo guarda igual sin ese dato
-        if (/origen/i.test(r.error.message || "")) { const f2 = Object.assign({}, fila); delete f2.origen; c.from("turnos").insert(f2); }
+        if (/origen|telefono/i.test(r.error.message || "")) { const f2 = Object.assign({}, fila); delete f2.origen; delete f2.telefono; c.from("turnos").insert(f2); }
       });
     } catch (e) { console.warn(e); }
   });
