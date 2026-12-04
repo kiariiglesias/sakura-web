@@ -829,9 +829,10 @@ const VESTIDOS = [
       { talle: "L (3)", busto: "98–104", cintura: "80–84", cadera: "98–106" }
     ],
     colores: [
-      { color: "Plata", talle: "L", hex: "#B8BCC4", fotos: ["yume-plata-l-frente.jpg", "yume-plata-l-espalda.jpg"] },
+      { color: "Plata", talle: "M · L", hex: "#B8BCC4", fotos: ["yume-plata-l-frente.jpg", "yume-plata-l-espalda.jpg"] },
       { color: "Negro", talle: "M", hex: "#1E1A1C", fotos: ["yume-negro-m-frente.jpg", "yume-negro-m-espalda.jpg"] },
-      { color: "Dorado", talle: "S", hex: "#D8BE95", fotos: ["yume-dorado-s-frente.jpg", "yume-dorado-s-espalda.jpg"] }
+      { color: "Dorado", talle: "S · L", hex: "#D8BE95", fotos: ["yume-dorado-s-frente.jpg", "yume-dorado-s-espalda.jpg"] },
+      { color: "Verde", talle: "S", hex: "#3F8A5A", fotos: ["yume-verde-s-frente.jpg"] }
     ]
   },
   {
@@ -1216,6 +1217,101 @@ const VESTIDOS = [
     ],
     colores: [
       { color: "Negro", hex: "#1E1A1C", fotos: ["kaze-negro-s-frente.jpg"] }
+    ]
+  },
+  {
+    id: "rina-borravino", nombre: "Rina", significado: "jazmín", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo en satén, strapless con corset y escote recto, espalda con cordones cruzados que se atan, falda sirena con vuelo y tajo.",
+    talles: "S · M · L", precio: 120000, brillo: false,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" },
+      { talle: "L (3)", busto: "98–104", cintura: "80–84", cadera: "98–106" }
+    ],
+    colores: [
+      { color: "Borravino", talle: "S · M", hex: "#8C1D4F", fotos: ["rina-borravino-frente.jpg", "rina-borravino-espalda.jpg"] },
+      { color: "Cherry", talle: "L", hex: "#6E1A2C", fotos: ["rina-cherry-l-frente.jpg", "rina-cherry-l-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "ara-negro", nombre: "Ara", significado: "", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo con brillo en toda la tela, escote corazón tipo corset, breteles finos, espalda con cordones cruzados, falda con vuelo y tajo.",
+    talles: "M", precio: 170000, brillo: true,
+    medidas: [
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Negro", hex: "#1E1A1C", fotos: ["ara-negro-m-frente.jpg", "ara-negro-m-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "lua-negro", nombre: "Lua", significado: "luna", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo y entallado, con brillo bordado en toda la tela, escote corazón tipo corset, breteles finitos y espalda descubierta con tiras cruzadas.",
+    talles: "S · M", precio: 170000, brillo: true,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Negro", talle: "M", hex: "#1E1A1C", fotos: ["lua-negro-m-frente.jpg", "lua-negro-m-espalda.jpg"] },
+      { color: "Dorado", talle: "S", hex: "#D8BE95", fotos: ["lua-dorado-s-frente.jpg", "lua-dorado-s-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "cala-azul", nombre: "Cala", significado: "", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo con brillo de lentejuelas, cuello halter con escote en V profundo, espalda descubierta con lazo y falda con caída amplia. Talle único.",
+    talles: "Único", precio: 120000, brillo: true,
+    medidas: [],
+    colores: [
+      { color: "Azul", hex: "#1F2F7A", fotos: ["cala-azul-frente.jpg", "cala-azul-espalda.jpg"] },
+      { color: "Verde", hex: "#0F5A4E", fotos: ["cala-verde-frente.jpg", "cala-verde-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "moa-plata", nombre: "Moa", significado: "", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo en tela metalizada plateada, escote en V profundo, cuello halter, lazo en la cintura, espalda descubierta y falda con caída amplia. Talle único.",
+    talles: "Único", precio: 120000, brillo: true,
+    medidas: [],
+    colores: [
+      { color: "Plata", hex: "#B8BCC4", fotos: ["moa-plata-frente.jpg"] },
+      { color: "Perla", hex: "#DCD8CC", fotos: ["moa-perla-frente.jpg", "moa-perla-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "ari-salvia", nombre: "Ari", significado: "", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo y entallado, escote drapeado, breteles finitos, espalda descubierta con tiras cruzadas que se atan y caída sirena con vuelo.",
+    talles: "S · M", precio: 120000, brillo: false,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Verde salvia", talle: "S · M", hex: "#9DB5A0", fotos: ["ari-salvia-m-frente.jpg"] },
+      { color: "Chocolate", talle: "M", hex: "#3B2520", fotos: ["ari-chocolate-m-frente.jpg", "ari-chocolate-m-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "rina-brillo", nombre: "Rina", significado: "jazmín", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo en tela con brillitos, strapless con corset y escote recto, espalda con cordones cruzados que se atan y falda sirena con vuelo.",
+    talles: "M", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Chocolate brillo", hex: "#4A2E22", fotos: ["rina-chocolate-brillo-m-frente.jpg", "rina-chocolate-brillo-m-espalda.jpg"] }
+    ]
+  },
+  {
+    id: "gina-oliva", nombre: "Gina", significado: "", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo y entallado en tela fluida, de un solo hombro, fruncido al cuerpo, con broche joya en la cintura y caída de tela al costado.",
+    talles: "S · M", precio: 120000, brillo: false,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Verde oliva", talle: "M", hex: "#8A917A", fotos: ["gina-oliva-m-frente.jpg"] },
+      { color: "Negro", talle: "S · M", hex: "#1E1A1C", fotos: ["gina-negro-frente.jpg", "gina-negro-espalda.jpg"] }
     ]
   }
 ];
