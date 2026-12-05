@@ -93,6 +93,18 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
 th { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+/* en el celular, estas tablas se muestran como tarjetas (una por fila) */
+@media (max-width: 720px) {
+  table.apila, table.apila tbody { display: block; }
+  table.apila thead { display: none; }
+  table.apila tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  table.apila tr:last-child { border-bottom: 0; }
+  table.apila td, table.apila th { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border: 0; padding: 3px 0; text-align: right; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 400; white-space: nowrap; }
+  table.apila td::before, table.apila th::before { content: attr(data-l); color: var(--ink-soft); font-size: 11.5px; text-align: left; font-weight: 400; white-space: normal; }
+  table.apila td:first-child, table.apila th:first-child { grid-column: 1 / -1; display: block; text-align: left; font-size: 15px; font-weight: 600; padding-bottom: 4px; white-space: normal; }
+  table.apila td:first-child::before, table.apila th:first-child::before { content: none; }
+  table.apila td.empty { font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+}
 /* login */
 .login { max-width: 380px; margin: 12vh auto; text-align: center; }
 .login .card { text-align: left; display: grid; gap: 12px; }
@@ -152,6 +164,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <button class="tab" data-v="vestidos">Vestidos</button>
       <button class="tab" data-v="ventas">Ventas</button>
       <button class="tab" data-v="interes">Más vistos</button>
+      <button class="tab" data-v="publicidad">Publicidad</button>
       <button class="tab" data-v="gastos">Gastos</button>
       <button class="tab" data-v="ganancias">Ganancias</button>
     </nav>
@@ -258,6 +271,32 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       </div>
     </section>
 
+    <!-- PUBLICIDAD -->
+    <section class="view" id="v-publicidad">
+      <div class="head"><h2>Publicidad</h2><span class="sp"></span>
+        <div class="filters" id="p-filtros">
+          <button class="chip" data-f="7" aria-pressed="false">7 días</button>
+          <button class="chip" data-f="30" aria-pressed="true">30 días</button>
+          <button class="chip" data-f="90" aria-pressed="false">90 días</button>
+          <button class="chip" data-f="0" aria-pressed="false">Todo</button>
+        </div>
+      </div>
+      <div class="nota-dev" id="p-estado" style="margin-bottom:16px"></div>
+      <div class="grid g4" id="p-stats"></div>
+      <div class="card" style="margin-top:16px"><h3>Cuánto invertiste y cuántos alquileres salieron</h3>
+        <div style="overflow-x:auto"><table id="p-campanas" class="apila" style="margin-top:8px"></table></div>
+        <div id="p-notas" style="margin-top:6px"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>¿De dónde vienen las clientas?</h3>
+        <p class="empty" style="margin:4px 0 10px">Se completa solo: la web anota de dónde llega cada visita y lo guarda en el turno; el alquiler lo hereda de su turno.</p>
+        <div style="overflow-x:auto"><table id="p-canales" class="apila"></table></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Links para usar</h3>
+        <p class="empty" style="margin:4px 0 10px">Usá estos links en lugar del link pelado: así la web sabe de dónde viene cada persona sin que nadie cargue nada.</p>
+        <div class="list" id="p-links"></div>
+      </div>
+    </section>
+
     <!-- GASTOS -->
     <section class="view" id="v-gastos">
       <div class="head"><h2>Gastos</h2><span class="sp"></span>
@@ -283,11 +322,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
         <div class="card"><h3>Ingresos por mes</h3><div class="bars" id="g-meses" style="margin-top:12px"></div></div>
         <div class="card"><h3>Vestidos más alquilados</h3><div class="bars" id="g-top" style="margin-top:12px"></div></div>
       </div>
-      <div class="card" style="margin-top:16px"><h3>¿De dónde vienen las clientas?</h3>
-        <p class="empty" style="margin:4px 0 10px">Según lo que contestan en "¿Cómo nos conociste?" al pedir turno (y lo que cargues en cada alquiler o venta).</p>
-        <div style="overflow-x:auto"><table id="g-origen"></table></div>
-        <div class="nota-dev" id="g-publi" style="margin-top:12px"></div>
-      </div>
+      <div class="nota-dev" style="margin-top:16px">¿Querés saber cuánto te rinde la publicidad y de dónde vienen las clientas? Está en la pestaña <strong>Publicidad</strong>. <button class="ghost small" data-ir="publicidad" style="margin-left:6px">Ver Publicidad</button></div>
       <div class="card" style="margin-top:16px"><h3>Detalle por mes</h3>
         <div style="overflow-x:auto"><table id="g-tabla" style="margin-top:8px"></table></div>
         <p class="empty" style="margin-top:8px">Ingresos = alquileres no cancelados (por fecha de retiro) + señas que quedaron de cancelaciones + descuentos de garantía + ventas de vestidos + señas e ingresos sueltos (las señas usadas en un alquiler ya están dentro del alquiler). Ganancia = ingresos − gastos.</p>
@@ -320,7 +355,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <label class="f">Alquiler ($)<input id="f-precio" type="number" min="0" step="1000" required></label>
       <label class="f">Seña ($)<input id="f-sena" type="number" min="0" step="1000" value="0"></label>
       <label class="f">Garantía ($)<input id="f-garantia" type="number" min="0" step="1000" value="50000"></label>
-      <label class="f">¿Cómo nos conoció?<select id="f-origen"><option value="">—</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
+      <label class="f">¿Cómo nos conoció? (se completa solo)<select id="f-origen"><option value="">—</option><option>Vi una publicidad</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
       <label class="f">Medio de pago<select id="f-pago"><option value="">—</option><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select></label>
       <label class="f">Estado<select id="f-estado"><option value="reservado">Reservado</option><option value="retirado">Retirado</option><option value="devuelto">Devuelto</option><option value="cancelado">Cancelado</option></select></label>
       <label class="chk"><input type="checkbox" id="f-pagado"> Pagó el total</label>
@@ -352,6 +387,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <label class="f">¿Viene con alguien?<select id="ft-con"><option value="0">Viene sola</option><option value="1">Con 1 persona</option><option value="2">Con 2 personas</option><option value="3">Con 3 o más</option></select></label>
       <label class="f">Busca<input id="ft-busca" placeholder="Ej: largo, verde"></label>
       <label class="f">Estado<select id="ft-estado"><option>pendiente</option><option selected>confirmado</option><option>vino</option><option>no vino</option><option>cancelado</option></select></label>
+      <label class="f">¿Por dónde lo pidió?<select id="ft-canal"><option>WhatsApp</option><option value="Instagram">Instagram (mensaje)</option><option value="Facebook">Facebook (mensaje)</option><option>En persona</option><option>Otro</option></select></label>
       <label class="f full">Nota<textarea id="ft-nota" rows="2"></textarea></label>
     </div>
     <div class="dlg-acts"><span style="flex:1"></span>
@@ -378,6 +414,26 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <span style="flex:1"></span>
       <button type="button" class="ghost" id="in-cancelar">Cancelar</button>
       <button type="submit" class="btn">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-meta">
+  <form id="f-meta" method="dialog">
+    <h2 style="font-size:28px">Conectar con Meta</h2>
+    <p class="empty" style="margin:4px 0 0">Con esto el panel trae solo cuánto gastaste en cada campaña de Facebook e Instagram. Es una clave de <strong>solo lectura</strong> (no puede crear ni cambiar anuncios) y queda guardada en tu base privada.</p>
+    <div class="fgrid" style="margin-top:14px">
+      <label class="f full">Clave de Meta (token)<textarea id="mt-token" rows="3" autocomplete="off" spellcheck="false"></textarea></label>
+      <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="ghost" id="mt-buscar">Buscar mis cuentas</button><span class="meta" id="mt-msg" style="color:var(--ink-soft);font-size:13px"></span></div>
+      <div class="checks full" id="mt-cuentas"></div>
+      <label class="f">¿No aparece? Número de la cuenta<input id="mt-id" inputmode="numeric" placeholder="Opcional"></label>
+      <label class="f">Contar desde<input id="mt-desde" type="date" required></label>
+    </div>
+    <div class="dlg-acts">
+      <button type="button" class="ghost danger" id="mt-quitar" hidden>Desconectar</button>
+      <span style="flex:1"></span>
+      <button type="button" class="ghost" id="mt-cancelar">Cancelar</button>
+      <button type="submit" class="btn">Guardar y traer datos</button>
     </div>
   </form>
 </dialog>
@@ -418,7 +474,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <div class="nota-dev full" id="vt-sug"></div>
       <label class="f">Clienta<input id="vt-clienta"></label>
       <label class="f">Teléfono<input id="vt-tel" inputmode="tel"></label>
-      <label class="f">¿Cómo nos conoció?<select id="vt-origen"><option value="">—</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
+      <label class="f">¿Cómo nos conoció?<select id="vt-origen"><option value="">—</option><option>Vi una publicidad</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
       <label class="f">Medio de pago<select id="vt-pago"><option value="">—</option><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select></label>
       <label class="f full">Notas<textarea id="vt-notas" rows="2"></textarea></label>
       <label class="chk full" id="vt-baja-l"><input type="checkbox" id="vt-baja" checked> Sacarlo de alquiler en el panel</label>
@@ -530,6 +586,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       await db.auth.signOut(); return;
     }
     $("login").hidden = true; $("app").hidden = false;
+    try { localStorage.setItem("sk_admin", "1"); } catch (e) {}   // la web no cuenta como visitas las de este dispositivo
     await cargar();
   }
   $("login-form").addEventListener("submit", async (e) => {
@@ -542,6 +599,32 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
 
   /* ---------- datos ---------- */
   let TURNOS = [], ALQ = [], CLICS = [], ESTADOS = [], VENTAS = [], GASTOS = [], INGRESOS = [];
+  let EMBUDO = [], ADS = [], META = null, sinSqlAuto = false;
+  // Supabase devuelve como máximo 1000 filas por pedido: esto trae todas, de a tandas
+  async function todas(tabla, cols, orden, filtro) {
+    let out = [];
+    for (let i = 0; i < 60; i++) {
+      let q = db.from(tabla).select(cols || "*");
+      if (filtro) q = filtro(q);
+      (orden || []).forEach(([k, asc]) => { q = q.order(k, { ascending: asc !== false }); });
+      const r = await q.range(i * 1000, i * 1000 + 999);
+      if (r.error) return { data: null, error: r.error };
+      out = out.concat(r.data || []);
+      if (!r.data || r.data.length < 1000) break;
+    }
+    return { data: out, error: null };
+  }
+  // el gasto de Meta entra a "Gastos" solo: una línea por campaña y por mes
+  function gastosMeta() {
+    const g = {};
+    ADS.forEach((a) => {
+      if (!(+a.gasto)) return;
+      const k = a.campana + ":" + String(a.dia).slice(0, 7);
+      const x = g[k] = g[k] || { id: "meta:" + k, auto: true, fecha: a.dia, categoria: "Publicidad", monto: 0, moneda: "ARS", nombre: "" };
+      x.monto += +a.gasto; if (a.dia > x.fecha) x.fecha = a.dia; if (a.campana_nombre) x.nombre = a.campana_nombre;
+    });
+    return Object.values(g).map((x) => Object.assign(x, { monto: Math.round(x.monto), nota: "Meta · " + (x.nombre || "campaña") }));
+  }
   async function cargar() {
     const [t, a] = await Promise.all([
       db.from("turnos").select("*").order("dia", { ascending: true }).order("hora", { ascending: true }),
@@ -556,6 +639,18 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     VENTAS = vt.error ? [] : (vt.data || []);
     const gs = await db.from("gastos").select("*").order("fecha", { ascending: false });
     GASTOS = gs.error ? [] : (gs.data || []);
+    // publicidad automática: visitas de la web, gasto de Meta y la conexión guardada
+    enlaces = new Map();
+    const aj = await db.from("ajustes").select("*").eq("clave", "meta");
+    sinSqlAuto = !!aj.error;
+    META = aj.error ? null : (((aj.data || [])[0] || {}).valor || null);
+    const ad = await todas("ads_meta", "*", [["dia", true], ["campana", true], ["cuenta", true]]);
+    ADS = ad.error ? [] : (ad.data || []);
+    if (META && (META.cuentas || []).length) { const mias = new Set(META.cuentas.map((c) => String(c.id))); ADS = ADS.filter((x) => mias.has(String(x.cuenta))); }
+    const em = await db.rpc("embudo_web", { desde: sumarDias(HOY, -400), hasta: HOY });
+    EMBUDO = em.error || !Array.isArray(em.data) ? [] : em.data;
+    if (aj.error || ad.error || em.error) console.warn("publicidad automática (¿corriste sakura-automatico.sql?)", aj.error || ad.error || em.error);
+    GASTOS = GASTOS.concat(gastosMeta()).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
     const ig = await db.from("ingresos").select("*").order("fecha", { ascending: false });
     INGRESOS = ig.error ? [] : (ig.data || []);
     if (ig.error) console.warn("ingresos (¿corriste sakura-ingresos.sql?)", ig.error);
@@ -563,12 +658,13 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     if (vt.error) console.warn("ventas (¿corriste sakura-ventas.sql?)", vt.error);
     if (ve.error) console.warn("vestido_estado (¿corriste sakura-sistema.sql?)", ve.error);
     const desde = new Date(hoyD); desde.setDate(desde.getDate() - 366);
-    const c = await db.from("clics").select("tipo,vestido,color,creado").gte("creado", desde.toISOString()).limit(50000);
+    const c = await todas("clics", "tipo,vestido,color,creado", [["creado", false], ["id", false]], (q) => q.gte("creado", desde.toISOString()));
     CLICS = c.error ? [] : (c.data || []);
     if (c.error) console.warn("clics", c.error);
     pintar();
+    sincronizarMeta(false);   // si pasó más de media hora, trae lo nuevo de Meta sin que toques nada
   }
-  function pintar() { pintarHoy(); pintarTurnos(); pintarAlq(); pintarStock(); pintarVentas(); pintarGastos(); pintarInteres(); pintarGanancias(); }
+  function pintar() { pintarHoy(); pintarTurnos(); pintarAlq(); pintarStock(); pintarVentas(); pintarGastos(); pintarInteres(); pintarGanancias(); pintarPublicidad(); }
 
   /* ---------- pestañas ---------- */
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
@@ -635,7 +731,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     const opts = ["pendiente", "confirmado", "vino", "no vino", "cancelado"].map((s) => `<option ${s === t.estado ? "selected" : ""}>${s}</option>`).join("");
     return `<div class="row">
       <div class="t"><strong>${esc(t.hora)} · ${esc(t.nombre || "Sin nombre")}</strong><span class="pill ${esc(t.estado)}">${esc(t.estado)}</span><span class="meta">${t.dia !== HOY ? esc(lindo(t.dia)) : "hoy"}</span></div>
-      <div class="meta">${esc(t.evento || "")}${t.fecha_evento ? " · evento el " + esc(corto(t.fecha_evento)) : ""} · ${compania(t.acompanantes)}${t.busca ? " · busca: " + esc(t.busca) : ""}${t.origen ? " · vino por " + esc(t.origen) : ""}</div>
+      <div class="meta">${esc(t.evento || "")}${t.fecha_evento ? " · evento el " + esc(corto(t.fecha_evento)) : ""} · ${compania(t.acompanantes)}${t.busca ? " · busca: " + esc(t.busca) : ""}${canalEf(fuente(t)) !== SIN_DATO ? " · vino por " + esc(canalEf(fuente(t))) : ""}</div>
       ${t.nota ? `<div class="meta">“${esc(t.nota)}”</div>` : ""}
       <div class="acts">
         <select class="mini" data-turno-estado="${t.id}" aria-label="Estado del turno">${opts}</select>
@@ -741,7 +837,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   }
 
   /* ---------- formulario ---------- */
-  let editando = null;
+  let editando = null, turnoOrigen = null;
   const fv = $("f-vestido");
   fv.innerHTML = `<option value="">Elegí un vestido</option>` + CATALOGO.map((v, i) => `<option value="${i}">${esc(claveV(v))}</option>`).join("") + `<option value="otro">Otro…</option>`;
   function colores() {
@@ -782,6 +878,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   }
   function abrir(r, desdeTurno, preset) {
     editando = r ? r.id : null;
+    turnoOrigen = !r && desdeTurno && desdeTurno.id != null ? desdeTurno : null;
     $("f-titulo").textContent = r ? "Editar alquiler" : "Nuevo alquiler";
     $("f-borrar").hidden = !r; $("f-contrato").hidden = !r;
     $("f-alq").reset();
@@ -800,6 +897,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       $("f-garantia").value = 50000; $("f-sena").value = 0; $("f-desc").value = 0;
       if (desdeTurno) {
         $("f-clienta").value = desdeTurno.nombre || ""; if (desdeTurno.evento) $("f-evento").value = desdeTurno.evento;
+        if (desdeTurno.id != null) $("f-telefono").value = telTurno(desdeTurno) || "";
         $("f-origen").value = desdeTurno.origen || "";
         if (desdeTurno.fecha_evento) { $("f-fevento").value = desdeTurno.fecha_evento; $("f-retiro").value = habil(sumarDias(desdeTurno.fecha_evento, -1), -1); $("f-devolucion").value = habil(sumarDias(desdeTurno.fecha_evento, 1), 1); }
         if (desdeTurno.nota) $("f-notas").value = desdeTurno.nota;
@@ -822,8 +920,15 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       dni: $("f-dni").value.trim() || null, instagram: $("f-ig").value.trim().replace(/^@/, "") || null, direccion: $("f-dir").value.trim() || null, medio_pago: $("f-pago").value || null, origen: $("f-origen").value || null
     };
     if (fila.fecha_devolucion < fila.fecha_retiro) { toast("La devolución no puede ser antes del retiro"); return; }
-    const q = editando ? db.from("alquileres").update(fila).eq("id", editando) : db.from("alquileres").insert(fila).select("id");
-    const { data: nuevo, error } = await q;
+    // de dónde vino: lo hereda del turno (el que abriste, o el que encuentro por teléfono / nombre)
+    const extra = {};
+    if (!editando) {
+      const t = turnoOrigen || buscarTurno(fila.telefono, fila.clienta, HOY);
+      if (t) { Object.assign(extra, { turno_id: t.id, canal: t.canal || null, campana: t.campana || null, anuncio: t.anuncio || null }); if (!fila.origen && t.origen) fila.origen = t.origen; }
+    }
+    const guardarAlq = (f) => editando ? db.from("alquileres").update(f).eq("id", editando) : db.from("alquileres").insert(f).select("id");
+    let { data: nuevo, error } = await guardarAlq(Object.assign({}, fila, extra));
+    if (error && Object.keys(extra).length && /turno_id|canal|campana|anuncio/i.test(error.message || "")) ({ data: nuevo, error } = await guardarAlq(fila));   // base sin sakura-automatico.sql
     if (error) { toast(/column|dni|medio_pago|direccion|instagram|fecha_evento|origen/i.test(error.message || "") ? "Falta correr sakura-sistema.sql en Supabase" : "No se pudo guardar"); console.error(error); return; }
     if (!editando && usarIng) {
       const id = nuevo && nuevo[0] ? nuevo[0].id : null;
@@ -846,8 +951,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     e.preventDefault();
     const fila = { dia: $("ft-dia").value, hora: $("ft-hora").value, nombre: $("ft-nombre").value.trim(), evento: $("ft-evento").value,
       fecha_evento: $("ft-fecha").value || null, acompanantes: +$("ft-con").value || 0, busca: $("ft-busca").value.trim() || null,
-      nota: $("ft-nota").value.trim() || null, estado: $("ft-estado").value, telefono: $("ft-tel").value.trim() || null };
+      nota: $("ft-nota").value.trim() || null, estado: $("ft-estado").value, telefono: $("ft-tel").value.trim() || null, canal: $("ft-canal").value || "WhatsApp" };
     let { error } = await db.from("turnos").insert(fila);
+    if (error && /canal/i.test(error.message || "")) { delete fila.canal; ({ error } = await db.from("turnos").insert(fila)); }
     if (error && /telefono/i.test(error.message || "")) { delete fila.telefono; ({ error } = await db.from("turnos").insert(fila)); }
     if (error) { toast("No se pudo guardar el turno"); console.error(error); return; }
     $("dlg-t").close(); toast("Turno agregado"); cargar();
@@ -1254,17 +1360,17 @@ ol{padding-left:20px}li{margin-bottom:6px}
     $("gs-stats").innerHTML = [
       ["Gastado " + anio, peso(sum(delAnio)), delAnio.length + " gastos"],
       ["Este mes", peso(sum(GASTOS.filter((g) => g.fecha.slice(0, 7) === mes))), MESES[hoyD.getMonth()]],
-      ["Publicidad " + anio, peso(sum(delAnio.filter((g) => g.categoria === "Publicidad"))), "Instagram y Facebook"],
+      ["Publicidad " + anio, peso(sum(delAnio.filter((g) => g.categoria === "Publicidad"))), ADS.length ? "lo de Meta entra solo" : "Instagram y Facebook"],
       ["Compra de vestidos", peso(sum(delAnio.filter((g) => g.categoria === "Compra de vestidos"))), anio]
     ].map(([l, n, s2]) => `<div class="card stat"><div class="lbl">${l}</div><div class="num" style="font-size:28px">${n}</div><div class="sub">${s2}</div></div>`).join("");
     const porCat = CATS.map((c) => [c, sum(delAnio.filter((g) => g.categoria === c))]).filter(([, n]) => n);
     const mx = Math.max(1, ...porCat.map(([, n]) => n));
     $("gs-cats").innerHTML = porCat.length ? porCat.map(([c, n]) => `<div class="bar"><span>${esc(c)}</span><div class="track"><div class="fill" style="width:${(n / mx * 100).toFixed(1)}%"></div></div><span class="v">${peso(n)}</span></div>`).join("") : `<div class="empty">Todavía no cargaste gastos este año.</div>`;
     $("gs-lista").innerHTML = GASTOS.length ? GASTOS.map((g) => `<div class="row">
-      <div class="t"><strong>${peso(g.monto)}</strong><span class="pill devuelto">${esc(g.categoria)}</span><span class="meta">${esc(corto(g.fecha))}</span></div>
+      <div class="t"><strong>${peso(g.monto)}</strong><span class="pill devuelto">${esc(g.categoria)}</span>${g.auto ? `<span class="pill confirmado">automático</span>` : ""}<span class="meta">${g.auto ? esc(MESES[+g.fecha.slice(5, 7) - 1]) : esc(corto(g.fecha))}</span></div>
       ${g.moneda === "USD" ? `<div class="meta">US$ ${(+g.monto_usd || 0).toLocaleString("es-AR")} · dólar ${esc(g.tipo_dolar === "bolsa" ? "MEP" : g.tipo_dolar || "")} a ${peso(g.cotizacion)}</div>` : ""}
       ${g.nota ? `<div class="meta">${esc(g.nota)}</div>` : ""}
-      <div class="acts"><button class="ghost small" data-gasto="${g.id}">Editar</button></div></div>`).join("") : `<div class="empty">Cargá acá lo que gastás: publicidad, compra de vestidos, alquiler del local, tintorería…</div>`;
+      ${g.auto ? `<div class="meta">Se actualiza solo desde Meta. No hace falta cargarlo.</div>` : `<div class="acts"><button class="ghost small" data-gasto="${g.id}">Editar</button></div>`}</div>`).join("") : `<div class="empty">Cargá acá lo que gastás: publicidad, compra de vestidos, alquiler del local, tintorería…</div>`;
   }
 
   /* ---------- MÁS VISTOS ---------- */
@@ -1426,24 +1532,417 @@ ol{padding-left:20px}li{margin-bottom:6px}
       + `<tr><th>Total</th><th class="n">${meses.reduce((s, x) => s + x.turnos, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.vinieron, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.n, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.canc, 0)}</th><th class="n">${ventasAnio.length}</th><th class="n">${peso(total)}</th><th class="n">${peso(totGastos)}</th><th class="n">${peso(total - totGastos)}</th></tr></tbody>`;
 
     pintarIngresos();
-    // de dónde vienen
-    const turnosAnio = TURNOS.filter((t) => +t.dia.slice(0, 4) === sel);
-    const canales = {};
-    const canal = (k) => (canales[k || "Sin dato"] = canales[k || "Sin dato"] || { turnos: 0, vinieron: 0, alq: 0, ventas: 0, plata: 0 });
-    turnosAnio.forEach((t) => { const c = canal(t.origen); c.turnos++; if (t.estado === "vino") c.vinieron++; });
-    validos.forEach((r) => { const c = canal(r.origen); c.alq++; c.plata += ingreso(r); });
-    ventasAnio.forEach((v) => { const c = canal(v.origen); c.ventas++; c.plata += +v.precio || 0; });
-    const filas = Object.entries(canales).sort((a, b) => (a[0] === "Sin dato") - (b[0] === "Sin dato") || b[1].plata - a[1].plata || b[1].turnos - a[1].turnos);
-    $("g-origen").innerHTML = filas.length ? `<thead><tr><th>Canal</th><th class="n">Turnos</th><th class="n">Vinieron</th><th class="n">Alquileres</th><th class="n">Ventas</th><th class="n">Ingresos</th></tr></thead><tbody>`
-      + filas.map(([k, c]) => `<tr><td>${esc(k)}</td><td class="n">${c.turnos}</td><td class="n">${c.vinieron}</td><td class="n">${c.alq}</td><td class="n">${c.ventas}</td><td class="n">${peso(c.plata)}</td></tr>`).join("") + `</tbody>`
-      : `<tbody><tr><td class="empty">Cuando las clientas contesten "¿Cómo nos conociste?", acá vas a ver de dónde vienen.</td></tr></tbody>`;
-    const publi = gastosAnio.filter((g) => g.categoria === "Publicidad").reduce((s, g) => s + (+g.monto || 0), 0);
-    const redes = ["Instagram", "Facebook"].reduce((s, k) => s + (canales[k] ? canales[k].plata : 0), 0);
-    const turnosRedes = ["Instagram", "Facebook"].reduce((s, k) => s + (canales[k] ? canales[k].turnos : 0), 0);
-    $("g-publi").innerHTML = publi
-      ? `<strong>Publicidad ${sel}:</strong> gastaste ${peso(publi)} · las clientas de Instagram y Facebook dejaron ${peso(redes)}` + (turnosRedes ? ` · cada turno de redes te costó ${peso(Math.round(publi / turnosRedes))}` : "") + `<br><strong>${redes >= publi ? "Por cada $1 de publicidad volvieron $" + (redes / publi).toFixed(1).replace(".", ",") : "Todavía no recuperaste lo que pusiste en publicidad"}</strong> <span style="color:var(--ink-soft)">(incluye clientas de redes que quizás llegaron sin anuncio)</span>`
-      : `Cargá lo que gastás en publicidad en la pestaña <strong>Gastos</strong> (categoría "Publicidad") y acá vas a ver si te rinde.`;
   }
+
+  /* =====================================================================
+     PUBLICIDAD · todo automático
+     - la web guarda sola de dónde viene cada visita y cada turno
+     - el alquiler hereda el origen de su turno (o lo encuentra por teléfono / nombre)
+     - el gasto se trae directo de Meta (tabla ads_meta) cada vez que abrís el panel
+     ===================================================================== */
+  const diaDe = (s) => !s ? "" : String(s).length > 10 ? iso(new Date(s)) : String(s);
+  const fechaTurno = (t) => diaDe(t.creado) || t.dia;
+  const tel8 = (s) => { const d = String(s || "").replace(/\D/g, ""); return d.length >= 8 ? d.slice(-8) : ""; };
+  const nrm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  // busca el turno de una clienta: primero por teléfono, después por nombre
+  function buscarTurno(tel, nombre, hasta) {
+    const ref = hasta || HOY, lim = sumarDias(ref, -120), tope = sumarDias(ref, 1);
+    const cand = TURNOS.filter((t) => t.estado !== "cancelado" && fechaTurno(t) >= lim && fechaTurno(t) <= tope);
+    const masNuevo = (l) => l.slice().sort((a, b) => (String(a.creado || a.dia) < String(b.creado || b.dia) ? 1 : -1))[0] || null;
+    const t8 = tel8(tel), nm = nrm(nombre);
+    let l = t8 ? cand.filter((t) => tel8(telTurno(t)) === t8) : [];
+    if (l.length) return masNuevo(l);
+    if (!nm) return null;
+    l = cand.filter((t) => nrm(t.nombre) === nm);
+    if (l.length) return masNuevo(l);
+    const p = nm.split(" "), primero = p[0];
+    if (!primero || primero.length < 3) return null;
+    // mismo nombre de pila (y mismo apellido si los dos lo tienen): solo si hay una sola candidata
+    l = cand.filter((t) => { const q = nrm(t.nombre).split(" "); return q[0] === primero && (q.length === 1 || p.length === 1 || q[q.length - 1] === p[p.length - 1]); });
+    return l.length === 1 ? l[0] : null;
+  }
+  let enlaces = new Map();
+  const turnoDe = (x, fecha) => {   // x: un alquiler o una venta
+    if (enlaces.has(x)) return enlaces.get(x);
+    const t = (x.turno_id != null && TURNOS.find((y) => String(y.id) === String(x.turno_id))) || buscarTurno(x.telefono, x.clienta, fecha) || null;
+    enlaces.set(x, t); return t;
+  };
+  // de dónde vino: lo que detectó la web (canal / campaña) y lo que dijo la clienta (origen)
+  const fuente = (x, t) => ({ canal: x.canal || (t && t.canal) || "", campana: x.campana || (t && t.campana) || "", origen: x.origen || (t && t.origen) || "" });
+  const SIN_DATO = "WhatsApp o sin dato";
+  function canalEf(f) {
+    if (f.campana || f.canal === "Anuncio de Meta" || f.origen === "Vi una publicidad") return "Anuncio de Meta";
+    if (/^Anuncio/.test(f.canal)) return f.canal;
+    return f.origen || f.canal || SIN_DATO;
+  }
+
+  /* ---------- campañas ---------- */
+  const VENTANA = 14;   // un turno cuenta para una campaña hasta 14 días después de su último gasto
+  const ES_CHAT = /WHATSAPP|MESSENGER|MESSAGING|INSTAGRAM_DIRECT/;
+  function campanas() {
+    const m = {};
+    ADS.forEach((a) => {
+      const c = m[a.campana] = m[a.campana] || { id: String(a.campana), nombre: "", dias: [], meta: true };
+      if (a.campana_nombre) c.nombre = a.campana_nombre;
+      c.dias.push({ dia: a.dia, gasto: +a.gasto || 0, clics: +a.clics || 0, conv: +a.conversaciones || 0 });
+    });
+    let l = Object.values(m);
+    const destinos = (META && META.destinos) || {};
+    l.forEach((c) => {
+      c.dias.sort((a, b) => (a.dia < b.dia ? -1 : 1));
+      c.desde = c.dias[0].dia; c.hasta = c.dias[c.dias.length - 1].dia;
+      c.nombre = c.nombre || "Campaña sin nombre";
+      // manda a WhatsApp (u otro chat) o manda a la web
+      const d = destinos[c.id] || "", conChats = c.dias.some((x) => x.conv > 0);
+      c.tipo = ES_CHAT.test(d) || (!d && conChats) ? "mensajes" : d === "WEBSITE" ? "web" : "mixta";
+      c.destino = /WHATSAPP/.test(d) || (!d && conChats) ? "manda a WhatsApp" : ES_CHAT.test(d) ? "manda a mensajes" : d === "WEBSITE" ? "manda a la web" : /PROFILE|FACEBOOK|PAGE/.test(d) ? "manda al perfil" : "";
+    });
+    if (l.length) return l;
+    // sin conexión con Meta: cada gasto de "Publicidad" cargado a mano cuenta como una campaña, hasta el siguiente
+    const man = {};
+    GASTOS.filter((g) => !g.auto && g.categoria === "Publicidad").forEach((g) => {
+      const c = man[g.fecha] = man[g.fecha] || { id: "manual:" + g.fecha, dias: [{ dia: g.fecha, gasto: 0, clics: 0, conv: 0 }], meta: false, tipo: "mixta", notas: [] };
+      c.dias[0].gasto += +g.monto || 0; if (g.nota) c.notas.push(g.nota);
+    });
+    l = Object.values(man).sort((a, b) => (a.id < b.id ? -1 : 1));
+    l.forEach((c, k) => { c.desde = c.hasta = c.dias[0].dia; c.fin = l[k + 1] ? l[k + 1].dias[0].dia : "9999-12-31"; c.nombre = c.notas.join(" · ") || "Publicidad cargada a mano"; });
+    return l;
+  }
+  function pesoCamp(c, f) {
+    if (!c.meta) return f >= c.desde && f < c.fin ? 1 : 0;
+    const lim = sumarDias(f, -VENTANA);
+    return c.dias.reduce((s, d) => s + (d.dia <= f && d.dia >= lim ? d.gasto : 0), 0);
+  }
+  // a qué campaña se le cuenta un turno / alquiler. "seguro" = vino con el link del anuncio o lo dijo ella;
+  // "probable" = llegó por WhatsApp (o sin dato) mientras había un anuncio a WhatsApp corriendo
+  function atribuir(f, fecha, camps) {
+    const mejor = (tipos) => { let b = null, bw = 0; camps.forEach((c) => { if (tipos && !tipos.includes(c.tipo)) return; const w = pesoCamp(c, fecha); if (w > bw) { bw = w; b = c; } }); return b; };
+    if (f.campana) { const c = camps.find((x) => x.id === String(f.campana)); if (c) return { c, nivel: "seguro" }; }
+    if (f.campana || f.canal === "Anuncio de Meta") return { c: mejor(["web", "mixta"]) || mejor(null), nivel: "seguro" };
+    if (f.origen === "Vi una publicidad") return { c: mejor(null), nivel: "seguro" };
+    if (/^Anuncio/.test(f.canal)) return null;   // anuncio de otra plataforma (Google, TikTok)
+    const porMensaje = !f.canal || f.canal === "WhatsApp" || f.canal === "Directo";
+    const dijoRedes = !f.origen || f.origen === "Instagram" || f.origen === "Facebook";
+    if (porMensaje && dijoRedes) { const c = mejor(["mensajes", "mixta"]); if (c) return { c, nivel: "probable" }; }
+    return null;
+  }
+
+  /* ---------- pantalla ---------- */
+  let pDias = 30;
+  $("p-filtros").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; pDias = +b.dataset.f; marcar("p-filtros", b.dataset.f); pintarPublicidad(); });
+  const haceCuanto = (ts) => { const m = Math.round((Date.now() - Date.parse(ts)) / 60000); return m < 2 ? "recién" : m < 60 ? "hace " + m + " min" : m < 48 * 60 ? "hace " + Math.round(m / 60) + " h" : "el " + corto(diaDe(ts)); };
+  const nb = (t) => `<span style="white-space:nowrap">${t}</span>`;
+  const veces = (plata, inv) => "×" + (plata / inv).toFixed(1).replace(".", ",");
+  const nAlq = (x) => (x >= 10 ? String(Math.round(x)) : x.toFixed(1).replace(".", ",").replace(/,0$/, ""));
+  function pintarEstadoMeta() {
+    let h;
+    if (sinSqlAuto) h = `⚠️ <strong>Falta un paso para que esto ande:</strong> correr <strong>sakura-automatico.sql</strong> en Supabase (SQL Editor › New query › pegar todo › Run).`;
+    else if (!META || !META.token) h = `<strong>El gasto todavía no se trae solo.</strong> Conectá el panel con Meta una sola vez y después se actualiza cada vez que entrás. <button class="btn small" data-meta="conectar" style="margin-left:6px">Conectar con Meta</button>`
+      + (GASTOS.some((g) => !g.auto && g.categoria === "Publicidad") ? `<div class="meta" style="margin-top:6px;color:var(--ink-soft)">Mientras tanto uso lo que cargaste a mano en Gastos › Publicidad.</div>` : "");
+    else h = (META.error
+        ? `⚠️ <strong>No pude actualizar desde Meta.</strong> ${esc(META.error)}`
+        : `✅ <strong>Conectado con Meta</strong> · ${esc((META.cuentas || []).map((c) => c.nombre || c.id).join(", "))} · ` + (sincronizando ? "actualizando…" : META.sync ? "actualizado " + haceCuanto(META.sync) : "todavía sin datos"))
+      + ` <button class="ghost small" data-meta="actualizar" style="margin-left:6px"${sincronizando ? " disabled" : ""}>Actualizar ahora</button> <button class="ghost small" data-meta="conectar">Cambiar</button>`
+      + (META.cotizacion ? `<div class="meta" style="margin-top:6px;color:var(--ink-soft)">La cuenta está en dólares: lo paso a pesos con el dólar tarjeta (${peso(META.cotizacion)}).</div>` : "");
+    $("p-estado").innerHTML = h;
+  }
+  function pintarPublicidad() {
+    pintarEstadoMeta();
+    const desde = pDias ? sumarDias(HOY, -(pDias - 1)) : "0000-00-00";
+    const en = (f) => !!f && f >= desde && f <= HOY;
+    const camps = campanas();
+    const filas = new Map();
+    const fila = (c) => { const k = c ? c.id : "?"; if (!filas.has(k)) filas.set(k, { c, turnos: 0, tProb: 0, alq: 0, aProb: 0, ventas: 0, plata: 0, visitas: 0 }); return filas.get(k); };
+    const canales = {};
+    const canal = (k) => (canales[k] = canales[k] || { visitas: 0, vieron: 0, whatsapp: 0, turnos: 0, vinieron: 0, alq: 0, ventas: 0, plata: 0 });
+
+    EMBUDO.forEach((e) => {
+      if (!en(e.dia)) return;
+      const c = canal(e.canal || "Directo"); c.visitas += e.visitas || 0; c.vieron += e.vieron || 0; c.whatsapp += e.whatsapp || 0;
+      const a = atribuir({ canal: e.canal || "", campana: e.campana || "", origen: "" }, e.dia, camps);
+      if (a && a.nivel === "seguro") fila(a.c).visitas += e.visitas || 0;
+    });
+    TURNOS.forEach((t) => {
+      const f = fechaTurno(t); if (!en(f)) return;
+      const src = fuente(t), a = atribuir(src, f, camps);
+      const c = canal(canalEf(src)); c.turnos++; if (t.estado === "vino") c.vinieron++;
+      if (a) { const x = fila(a.c); x.turnos++; if (a.nivel === "probable") x.tProb++; }
+    });
+    ALQ.forEach((r) => {
+      if (r.estado === "cancelado") return;
+      const fr = diaDe(r.creado) || r.fecha_retiro; if (!en(fr)) return;
+      const t = turnoDe(r, fr), src = fuente(r, t), a = atribuir(src, t ? fechaTurno(t) : fr, camps);
+      const c = canal(canalEf(src)); c.alq++; c.plata += ingreso(r);
+      if (a) { const x = fila(a.c); x.alq++; x.plata += ingreso(r); if (a.nivel === "probable") x.aProb++; }
+    });
+    VENTAS.forEach((v) => {
+      if (!en(v.fecha)) return;
+      const t = turnoDe(v, v.fecha), src = fuente(v, t), a = atribuir(src, t ? fechaTurno(t) : v.fecha, camps);
+      const c = canal(canalEf(src)); c.ventas++; c.plata += +v.precio || 0;
+      if (a) { const x = fila(a.c); x.ventas++; x.plata += +v.precio || 0; }
+    });
+
+    // una fila por campaña
+    const lista = camps.map((c) => {
+      const d = c.dias.filter((x) => en(x.dia));
+      return Object.assign({ inv: d.reduce((s, x) => s + x.gasto, 0), clics: d.reduce((s, x) => s + x.clics, 0), conv: d.reduce((s, x) => s + x.conv, 0) }, filas.get(c.id) || fila(c));
+    }).filter((x) => x.inv || x.turnos || x.alq || x.ventas).sort((a, b) => b.inv - a.inv || b.alq - a.alq);
+    const suelta = filas.get("?");
+    if (suelta && (suelta.turnos || suelta.alq || suelta.ventas)) lista.push(Object.assign({ inv: 0, clics: 0, conv: 0 }, suelta));
+    const tot = lista.reduce((t, x) => { ["inv", "turnos", "tProb", "alq", "aProb", "ventas", "plata", "visitas"].forEach((k) => { t[k] += x[k] || 0; }); return t; }, { inv: 0, turnos: 0, tProb: 0, alq: 0, aProb: 0, ventas: 0, plata: 0, visitas: 0 });
+    const conMeta = camps.some((c) => c.meta);
+
+    const detalle = (n, prob) => (!n ? "" : prob === 0 ? "todos seguros" : prob === n ? (n === 1 ? "probable" : "todos probables") : (n - prob) + " seguro" + (n - prob > 1 ? "s" : "") + " · " + prob + " probable" + (prob > 1 ? "s" : ""));
+    $("p-stats").innerHTML = [
+      ["Invertido", peso(tot.inv), !lista.length ? "sin campañas en este período" : (conMeta ? "dato de Meta" : "cargado a mano") + " · " + lista.filter((x) => x.inv).length + " campaña" + (lista.filter((x) => x.inv).length === 1 ? "" : "s")],
+      ["Alquileres por publicidad", tot.alq + (tot.ventas ? " + " + tot.ventas + " venta" + (tot.ventas > 1 ? "s" : "") : ""), (tot.turnos ? "de " + tot.turnos + " turno" + (tot.turnos > 1 ? "s" : "") : "todavía sin turnos") + (tot.alq ? " · " + detalle(tot.alq, tot.aProb) : "")],
+      ["Cada alquiler te costó", tot.inv && tot.alq ? peso(Math.round(tot.inv / tot.alq)) : "—", tot.inv && tot.alq ? "con " + nb("$ 100.000") + " → " + nb(nAlq(tot.alq / tot.inv * 100000) + " alquiler" + (Math.abs(tot.alq / tot.inv * 100000 - 1) < 0.05 ? "" : "es")) : "falta invertido o alquileres"],
+      ["Volvió", tot.inv ? veces(tot.plata, tot.inv) : "—", tot.inv ? "por cada " + nb("$ 1") + " entraron " + nb("$ " + (tot.plata / tot.inv).toFixed(2).replace(".", ",")) + " · " + nb("total " + peso(tot.plata)) : "dejaron " + peso(tot.plata)]
+    ].map(([l, n, s]) => `<div class="card stat"><div class="lbl">${l}</div><div class="num" style="font-size:28px">${n}</div><div class="sub">${s}</div></div>`).join("");
+
+    const conProb = (n, prob) => n + (prob ? ` <span class="meta" style="font-size:11px;color:var(--ink-soft)">(${prob === n ? "prob." : prob + " prob."})</span>` : "");
+    const COLS = ["Invertido", "En Meta", "Visitas web", "Turnos", "Alquileres", "Cada alquiler costó", "Dejaron", "Volvió"];
+    const ETQ = COLS.map((l) => (l === "Cada alquiler costó" ? "Por alquiler" : l));   // etiqueta corta para el celular
+    const filaHtml = (x, total) => {
+      const c = x.c, tag = total ? "th" : "td";
+      const nombre = total ? "Total" : !c ? "Anuncio sin identificar" : esc(c.nombre);
+      const sub = total || !c ? "" : `<div class="meta" style="font-size:12px;font-weight:400;color:var(--ink-soft)">${c.meta && c.destino ? c.destino + " · " : ""}${esc(corto(c.desde))}${c.meta ? (c.hasta !== c.desde ? " al " + esc(corto(c.hasta)) : "") : (c.fin !== "9999-12-31" ? " al " + esc(corto(sumarDias(c.fin, -1))) : " en adelante")}</div>`;
+      const enMeta = total || !c || !c.meta ? "—" : c.tipo === "mensajes" ? x.conv + " chat" + (x.conv === 1 ? "" : "s") : x.clics + " clic" + (x.clics === 1 ? "" : "s");
+      const celdas = [
+        peso(x.inv), enMeta,
+        x.visitas || (total || (c && c.tipo === "mensajes") ? "—" : 0),
+        conProb(x.turnos, x.tProb),
+        conProb(x.alq, x.aProb) + (x.ventas ? " + " + x.ventas + " venta" + (x.ventas > 1 ? "s" : "") : ""),
+        x.inv && x.alq ? peso(Math.round(x.inv / x.alq)) : "—",
+        peso(x.plata),
+        `<span style="font-weight:600;color:${x.inv && x.plata < x.inv ? "var(--bad)" : "inherit"}">${x.inv ? veces(x.plata, x.inv) : "—"}</span>`
+      ];
+      return `<tr><${tag}>${nombre}${sub}</${tag}>` + celdas.map((v, i) => `<${tag} class="n" data-l="${ETQ[i]}"><span>${v}</span></${tag}>`).join("") + `</tr>`;
+    };
+    $("p-campanas").innerHTML = lista.length
+      ? `<thead><tr><th>Campaña</th>${COLS.map((l) => `<th class="n">${l}</th>`).join("")}</tr></thead><tbody>`
+        + lista.map((x) => filaHtml(x)).join("") + (lista.length > 1 ? filaHtml(Object.assign({ c: null }, tot), true) : "") + `</tbody>`
+      : `<tbody><tr><td class="empty">${conMeta || (META && META.token) ? "No hubo publicidad en este período." : "Cuando conectes Meta (o cargues un gasto de Publicidad), acá vas a ver cada campaña con lo que invertiste y los alquileres que trajo."}</td></tr></tbody>`;
+
+    const notas = [];
+    if (tot.tProb || tot.aProb || lista.some((x) => x.c && x.c.tipo === "mensajes")) notas.push(`<strong>Seguro</strong> = entró con el link del anuncio (o dijo que vio una publicidad). <strong>Probable (prob.)</strong> = llegó por WhatsApp o sin dato mientras había un anuncio a WhatsApp corriendo: lo que se habla adentro de WhatsApp no se puede leer, así que es una estimación.`);
+    lista.filter((x) => x.c && x.c.meta && x.c.tipo === "web" && x.inv > 0 && !x.visitas).forEach((x) => notas.push(`⚠️ <strong>${esc(x.c.nombre)}</strong> manda gente a la web pero no llegó ninguna visita marcada como anuncio. Revisá que el link del anuncio sea el de “Links para usar” (termina en <strong>?o=anuncio</strong>).`));
+    const aMano = GASTOS.filter((g) => !g.auto && g.categoria === "Publicidad" && conMeta && g.fecha >= ((META && META.desde) || "0000"));
+    if (aMano.length) notas.push(`⚠️ Tenés ${peso(aMano.reduce((s, g) => s + (+g.monto || 0), 0))} de publicidad cargados <strong>a mano</strong> en Gastos. Si eran anuncios de Meta, borralos: ahora ese gasto entra solo y se estaría contando dos veces.`);
+    notas.push(`Un turno o un alquiler se le cuenta a una campaña hasta ${VENTANA} días después de su último gasto. Los alquileres se cuentan el día que los cargaste.`);
+    if (conMeta) notas.push(`Lo invertido es el número que informa Meta, <strong>sin impuestos</strong>: en el resumen de la tarjeta puede figurar un poco más.`);
+    $("p-notas").innerHTML = notas.map((n) => `<div class="empty" style="padding:6px 2px">${n}</div>`).join("");
+
+    const orden = Object.entries(canales).sort((a, b) => (a[0] === SIN_DATO) - (b[0] === SIN_DATO) || b[1].plata - a[1].plata || b[1].alq - a[1].alq || b[1].turnos - a[1].turnos || b[1].visitas - a[1].visitas);
+    const COLS2 = ["Visitas a la web", "Vieron vestidos", "Tocaron WhatsApp", "Turnos", "Vinieron", "Alquileres", "Ventas", "Dejaron"];
+    $("p-canales").innerHTML = orden.length
+      ? `<thead><tr><th>Canal</th>${COLS2.map((l) => `<th class="n">${l}</th>`).join("")}</tr></thead><tbody>`
+        + orden.map(([k, c]) => `<tr><td>${esc(k)}</td>` + [c.visitas || "—", c.visitas ? c.vieron : "—", c.visitas ? c.whatsapp : "—", c.turnos, c.vinieron, c.alq, c.ventas, peso(c.plata)].map((v, i) => `<td class="n" data-l="${COLS2[i]}"><span>${v}</span></td>`).join("") + `</tr>`).join("") + `</tbody>`
+      : `<tbody><tr><td class="empty">Todavía no hay visitas ni turnos en este período.</td></tr></tbody>`;
+
+    const base = /(^|\.)sakuravestidos\.com$/.test(location.hostname) ? location.origin + "/" : "https://sakuravestidos.com/";
+    $("p-links").innerHTML = [
+      ["Para los anuncios que mandan a la web", base + "?o=anuncio", "Pegalo como link del anuncio (en lugar del link pelado). Con eso cada visita, turno y alquiler queda anotado como “vino por el anuncio”."],
+      ["Si tenés varios anuncios a la vez", base + "?o=anuncio&campana={{campaign.id}}&anuncio={{ad.id}}&utm_campaign={{campaign.name}}&utm_content={{ad.name}}", "Igual que el de arriba, pero además dice cuál de los anuncios fue. Lo que está entre llaves lo completa Meta solo. Si Meta no te lo acepta, usá el de arriba."],
+      ["Para mandar por WhatsApp (respuestas rápidas y agente de IA)", base + "?o=wa", "Así el turno que saquen queda anotado como “vino por WhatsApp”."],
+      ["Para la bio de Instagram", base + "?o=instagram", ""],
+      ["Para el QR del flyer y las tarjetas", base + "?o=flyer", ""]
+    ].map(([t, url, nota]) => `<div class="row"><div class="t"><strong>${t}</strong></div><div class="meta" style="word-break:break-all">${esc(url)}</div>${nota ? `<div class="meta">${esc(nota)}</div>` : ""}<div class="acts"><button class="ghost small" data-copiar="${esc(url)}">Copiar</button></div></div>`).join("");
+  }
+
+  /* ---------- conexión con Meta (solo lectura) ---------- */
+  let metaVer = null, sincronizando = false;
+  // primero sin versión (Meta usa la vigente de la app); las demás son por si alguna deja de servir
+  const VERSIONES = ["", "v26.0", "v25.0", "v27.0", "v28.0", "v29.0", "v30.0"];
+  const esDeVersion = (e) => !!e && !e.red && (+e.code === 2635 || /version|deprecat/i.test(e.message || ""));
+  function tipoErrorMeta(e) {
+    if (!e) return "otro";
+    if (e.red) return "red";
+    const m = e.error_user_msg || e.message || "", c = +e.code || 0;
+    if (c === 190 || c === 102) return "clave";
+    if (c === 4 || c === 17 || c === 32 || c === 613 || (c >= 80000 && c <= 80014) || /request limit|rate limit|too many/i.test(m)) return "espera";
+    if (c === 200 || c === 10 || c === 3 || c === 294 || /permission|ads_read/i.test(m)) return "permiso";
+    return "otro";
+  }
+  function textoErrorMeta(e) {
+    if (!e) return "Error de Meta";
+    const t = tipoErrorMeta(e);
+    if (t === "red") return e.message;
+    if (t === "clave") return "La clave de Meta venció o no es válida. Hay que generar una nueva y volver a conectar.";
+    if (t === "permiso") return "A la clave le falta el permiso “ads_read” o no tiene acceso a esa cuenta publicitaria.";
+    if (t === "espera") return "Meta pidió esperar unos minutos (demasiadas consultas seguidas). Probá de nuevo más tarde.";
+    return "Meta dijo: " + (e.error_user_msg || e.message || "error desconocido");
+  }
+  async function metaLeer(path, params, token) {
+    // un intento con una versión: trae todas las páginas
+    const una = async (ver) => {
+      const u = new URL("https://graph.facebook.com/" + (ver ? ver + "/" : "") + path);
+      Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v));
+      u.searchParams.set("access_token", token);
+      let url = u.toString(), filas = [], n = 0;
+      while (url && n++ < 50) {
+        let j;
+        try { j = await (await fetch(url)).json(); }
+        catch (e) { return { err: { red: true, message: "No pude conectarme con Meta. Revisá internet y, si tenés un bloqueador de publicidad, desactivalo en esta página." } }; }
+        if (!j || j.error) return { err: (j && j.error) || { message: "respuesta vacía" } };
+        filas = filas.concat(j.data || []);
+        url = j.paging && j.paging.next ? j.paging.next : "";
+      }
+      return { filas };
+    };
+    const cola = metaVer !== null ? [metaVer] : VERSIONES.slice();
+    const probadas = new Set();
+    let ultimo = null, ampliada = metaVer === null;
+    while (cola.length && probadas.size < 12) {
+      const ver = cola.shift(); if (probadas.has(ver)) continue; probadas.add(ver);
+      const r = await una(ver);
+      if (r.filas) { metaVer = ver; return r.filas; }
+      ultimo = r.err;
+      if (!esDeVersion(ultimo)) break;                                             // no es un tema de versión: no sigo probando
+      if (!ampliada) { ampliada = true; VERSIONES.forEach((v) => cola.push(v)); }   // la que venía usando dejó de servir: pruebo las demás
+      const sug = /v\d+\.\d+/.exec(ultimo.message || "");                           // Meta suele decir cuál es la vigente: va primero
+      if (sug && !probadas.has(sug[0])) cola.unshift(sug[0]);
+    }
+    const err = new Error(textoErrorMeta(ultimo)); err.tipo = tipoErrorMeta(ultimo); throw err;
+  }
+  // pide con los parámetros completos; si a Meta no le gustan (y no es un tema de clave, permiso o espera), pide con los básicos
+  async function metaLeerMejor(path, completos, basicos, token) {
+    try { return await metaLeer(path, completos, token); }
+    catch (e) { if (e.tipo !== "otro") throw e; console.warn("Meta no aceptó el pedido completo, pruebo el básico:", e.message); return await metaLeer(path, basicos, token); }
+  }
+  async function guardarMeta() {
+    const { error } = await db.from("ajustes").upsert({ clave: "meta", valor: META, actualizado: new Date().toISOString() }, { onConflict: "clave" });
+    if (error) console.warn("ajustes", error);
+    return !error;
+  }
+  let ultimoIntento = 0;   // en memoria: aunque no se pueda guardar, no insiste más de una vez cada media hora
+  const mismaConexion = (a, b) => !!a && !!b && a.token === b.token && (a.cuentas || []).map((c) => c.id).join() === (b.cuentas || []).map((c) => c.id).join() && (a.desde || "") === (b.desde || "");
+  async function sincronizarMeta(forzar) {
+    if (sincronizando || !META || !META.token || !(META.cuentas || []).length) return;
+    const MEDIA_HORA = 30 * 60000;
+    if (!forzar && (Date.now() - ultimoIntento < MEDIA_HORA || (META.intento && Date.now() - Date.parse(META.intento) < MEDIA_HORA))) return;
+    ultimoIntento = Date.now();
+    const con = META;   // la conexión con la que arranco (por si la cambian mientras tanto)
+    sincronizando = true; pintarEstadoMeta();
+    const destinos = {};
+    let falla = null, cotizacion = null;
+    try {
+      const inicio = con.desde || sumarDias(HOY, -90), reciente = sumarDias(HOY, -40);
+      const desde = forzar || !ADS.length || reciente < inicio ? inicio : reciente;
+      const num = (x) => +x || 0;
+      const chats = (acts) => {
+        const l = acts || [];
+        const a = l.find((x) => x.action_type === "onsite_conversion.messaging_conversation_started_7d") || l.find((x) => /messaging_conversation_started/.test(x.action_type || ""));
+        return a ? num(a.value) : 0;
+      };
+      for (const c of con.cuentas) {
+        const pedido = {
+          level: "campaign", fields: "campaign_id,campaign_name,spend,impressions,inline_link_clicks,actions,account_currency",
+          time_range: JSON.stringify({ since: desde, until: HOY }), time_increment: "1", limit: "500"
+        };
+        // por defecto Meta no lista las campañas archivadas o borradas: las pido también, así no falta gasto
+        const todas = JSON.stringify([{ field: "campaign.effective_status", operator: "IN", value: ["ACTIVE", "PAUSED", "ARCHIVED", "DELETED", "IN_PROCESS", "WITH_ISSUES"] }]);
+        const filas = await metaLeerMejor("act_" + c.id + "/insights", Object.assign({ filtering: todas }, pedido), pedido, con.token);
+        const moneda = (filas[0] && filas[0].account_currency) || c.moneda || "ARS";
+        let cot = 1;
+        if (moneda !== "ARS" && filas.length) {
+          if (moneda !== "USD") throw new Error("La cuenta publicitaria está en " + moneda + " y el panel solo sabe pasar a pesos desde dólares.");
+          try { const d = await (await fetch("https://dolarapi.com/v1/dolares/tarjeta")).json(); if (d && +d.venta > 0) cot = +d.venta; } catch (e) { console.warn(e); }
+          if (cot === 1) throw new Error("La cuenta publicitaria está en dólares y no pude traer la cotización para pasarla a pesos. Probá de nuevo en un rato.");
+          cotizacion = cot;
+        }
+        const ahora = new Date().toISOString();
+        const rows = filas.filter((f) => f.campaign_id && f.date_start).map((f) => ({
+          cuenta: String(c.id), campana: String(f.campaign_id), dia: f.date_start, campana_nombre: f.campaign_name || null,
+          gasto: Math.round(num(f.spend) * cot * 100) / 100, moneda, impresiones: num(f.impressions), alcance: 0,
+          clics: num(f.inline_link_clicks), conversaciones: chats(f.actions), actualizado: ahora
+        }));
+        for (let i = 0; i < rows.length; i += 400) {
+          const { error } = await db.from("ads_meta").upsert(rows.slice(i, i + 400), { onConflict: "cuenta,campana,dia" });
+          if (error) { console.error(error); throw new Error(/ads_meta|relation|schema cache/i.test(error.message || "") ? "Falta correr sakura-automatico.sql en Supabase." : "No se pudo guardar lo que mandó Meta."); }
+        }
+        // a dónde manda cada campaña (WhatsApp o la web); si falla no pasa nada, se deduce por los chats
+        try {
+          const basico = { fields: "campaign_id,destination_type", limit: "500" };
+          const sets = await metaLeerMejor("act_" + c.id + "/adsets", Object.assign({ effective_status: JSON.stringify(["ACTIVE", "PAUSED", "CAMPAIGN_PAUSED", "ARCHIVED", "IN_PROCESS", "WITH_ISSUES"]) }, basico), basico, con.token);
+          sets.forEach((x) => { if (x.campaign_id && x.destination_type && !ES_CHAT.test(destinos[x.campaign_id] || "")) destinos[x.campaign_id] = x.destination_type; });
+        } catch (e) { console.warn("adsets", e); }
+      }
+    } catch (e) { falla = e.message || String(e); }
+    sincronizando = false;
+    if (!META) { pintarEstadoMeta(); return; }                                   // la desconectaron mientras tanto
+    if (!mismaConexion(META, con)) { ultimoIntento = 0; return sincronizarMeta(true); }   // cambiaron la clave o la cuenta: empiezo de nuevo
+    META.destinos = Object.assign({}, META.destinos || {}, destinos);
+    if (cotizacion) META.cotizacion = cotizacion; else if (!falla) delete META.cotizacion;
+    if (!falla) META.sync = new Date().toISOString();
+    META.error = falla;
+    META.intento = new Date().toISOString();
+    await guardarMeta();
+    await cargar();
+  }
+  // formulario "Conectar con Meta"
+  let cuentasVistas = [], cuentasSel = new Set();
+  function pintarCuentas() {
+    $("mt-cuentas").innerHTML = cuentasVistas.map((c) => `<label class="chk"><input type="checkbox" class="mt-c" value="${esc(c.id)}"${cuentasSel.has(String(c.id)) ? " checked" : ""}> ${esc(c.nombre || "Cuenta publicitaria")} <span class="meta" style="color:var(--ink-soft)">· ${esc(c.id)}${c.moneda ? " · " + esc(c.moneda) : ""}</span></label>`).join("");
+  }
+  function abrirMeta() {
+    $("f-meta").reset(); $("mt-msg").textContent = "";
+    cuentasVistas = ((META && META.cuentas) || []).slice(); cuentasSel = new Set(cuentasVistas.map((c) => String(c.id)));
+    const primerTurno = TURNOS.map(fechaTurno).filter(Boolean).sort()[0];
+    $("mt-desde").value = (META && META.desde) || primerTurno || sumarDias(HOY, -60);
+    $("mt-token").placeholder = META && META.token ? "Ya hay una clave guardada. Pegá otra solo si la querés cambiar." : "Pegá acá la clave (empieza con EAA…)";
+    $("mt-quitar").hidden = !(META && META.token);
+    pintarCuentas();
+    $("dlg-meta").showModal();
+  }
+  $("mt-cancelar").addEventListener("click", () => $("dlg-meta").close());
+  $("mt-cuentas").addEventListener("change", (e) => { const c = e.target.closest(".mt-c"); if (!c) return; if (c.checked) cuentasSel.add(c.value); else cuentasSel.delete(c.value); });
+  $("mt-buscar").addEventListener("click", async () => {
+    const token = $("mt-token").value.trim() || (META && META.token) || "";
+    if (!token) { $("mt-msg").textContent = "Primero pegá la clave."; return; }
+    $("mt-msg").textContent = "Buscando…";
+    let l = [], falla = null, anduvo = false;
+    for (const camino of ["me/adaccounts", "me/assigned_ad_accounts"]) {
+      try { l = await metaLeer(camino, { fields: "name,account_id,currency", limit: "200" }, token); anduvo = true; } catch (e) { falla = falla || e; }
+      if (l.length) break;
+    }
+    if (!anduvo) { $("mt-msg").textContent = falla.message + (/venció|no es válida|conectarme/.test(falla.message) ? "" : " Si la clave está bien, escribí el número de la cuenta acá abajo."); return; }
+    cuentasVistas = l.map((a) => ({ id: String(a.account_id || String(a.id || "").replace(/^act_/, "")), nombre: a.name || "", moneda: a.currency || "" })).filter((c) => c.id);
+    if (cuentasVistas.length === 1) cuentasSel = new Set([cuentasVistas[0].id]);
+    else cuentasSel = new Set([...cuentasSel].filter((id) => cuentasVistas.some((c) => c.id === id)));
+    pintarCuentas();
+    $("mt-msg").textContent = cuentasVistas.length ? (cuentasVistas.length === 1 ? "Encontré 1 cuenta." : "Encontré " + cuentasVistas.length + " cuentas: marcá la que usás para los anuncios de Sakura (si dudás, marcá todas).") : "La clave anda, pero no tiene ninguna cuenta publicitaria asignada. Escribí el número de la cuenta acá abajo.";
+  });
+  $("f-meta").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = $("mt-token").value.trim() || (META && META.token) || "";
+    if (!token) { toast("Pegá la clave de Meta"); return; }
+    const aMano = $("mt-id").value.replace(/\D/g, "");
+    let cuentas = cuentasVistas.filter((c) => cuentasSel.has(String(c.id)));
+    if (aMano && !cuentas.some((c) => c.id === aMano)) cuentas = cuentas.concat([{ id: aMano, nombre: "Cuenta " + aMano, moneda: "" }]);
+    if (!cuentas.length) { $("mt-msg").textContent = "Tocá “Buscar mis cuentas” y marcá la de Sakura (o escribí el número de la cuenta)."; return; }
+    META = { token, cuentas, desde: $("mt-desde").value || sumarDias(HOY, -60), sync: null, intento: null, error: null };
+    if (!(await guardarMeta())) { toast("No se pudo guardar. ¿Corriste sakura-automatico.sql?"); return; }
+    $("dlg-meta").close(); toast("Conectado. Trayendo los datos de Meta…");
+    metaVer = null;
+    sincronizarMeta(true);
+  });
+  $("mt-quitar").addEventListener("click", async () => {
+    if (!confirm("¿Desconectar Meta? Lo que ya se trajo queda guardado, pero deja de actualizarse.")) return;
+    const { error } = await db.from("ajustes").delete().eq("clave", "meta");
+    if (error) { toast("No se pudo desconectar"); return; }
+    META = null; $("dlg-meta").close(); toast("Meta desconectado"); cargar();
+  });
+  document.addEventListener("click", async (e) => {
+    const m = e.target.closest("[data-meta]");
+    if (m) { if (m.dataset.meta === "conectar") abrirMeta(); else { toast("Actualizando desde Meta…"); sincronizarMeta(true); } return; }
+    const c = e.target.closest("[data-copiar]");
+    if (c) {
+      const txt = c.dataset.copiar;
+      try { await navigator.clipboard.writeText(txt); toast("Link copiado"); }
+      catch (err) { prompt("Copiá el link:", txt); }
+    }
+  });
 
   db.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { $("app").hidden = true; $("login").hidden = false; } });
   arrancar();
