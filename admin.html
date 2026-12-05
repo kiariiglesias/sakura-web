@@ -93,6 +93,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
 th { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+#p-campanas tbody .n, #p-canales tbody .n { white-space: nowrap; }   /* los montos no se parten en dos renglones */
 /* en el celular, estas tablas se muestran como tarjetas (una por fila) */
 @media (max-width: 720px) {
   table.apila, table.apila tbody { display: block; }
@@ -1614,16 +1615,18 @@ ol{padding-left:20px}li{margin-bottom:6px}
     return c.dias.reduce((s, d) => s + (d.dia <= f && d.dia >= lim ? d.gasto : 0), 0);
   }
   // a qué campaña se le cuenta un turno / alquiler. "seguro" = vino con el link del anuncio o lo dijo ella;
-  // "probable" = llegó por WhatsApp (o sin dato) mientras había un anuncio a WhatsApp corriendo
+  // "probable" = llegó por WhatsApp (o sin dato) mientras había un anuncio a WhatsApp corriendo.
+  // Si en esa fecha había VARIAS campañas posibles, no se puede saber cuál fue: devuelve el grupo (no elige una).
   function atribuir(f, fecha, camps) {
-    const mejor = (tipos) => { let b = null, bw = 0; camps.forEach((c) => { if (tipos && !tipos.includes(c.tipo)) return; const w = pesoCamp(c, fecha); if (w > bw) { bw = w; b = c; } }); return b; };
+    const con = (tipos) => camps.filter((c) => (!tipos || tipos.includes(c.tipo)) && pesoCamp(c, fecha) > 0);
+    const una = (l, nivel) => (l.length === 1 ? { c: l[0], nivel } : l.length > 1 ? { c: null, grupo: l, nivel } : null);
     if (f.campana) { const c = camps.find((x) => x.id === String(f.campana)); if (c) return { c, nivel: "seguro" }; }
-    if (f.campana || f.canal === "Anuncio de Meta") return { c: mejor(["web", "mixta"]) || mejor(null), nivel: "seguro" };
-    if (f.origen === "Vi una publicidad") return { c: mejor(null), nivel: "seguro" };
+    if (f.campana || f.canal === "Anuncio de Meta") { let l = con(["web", "mixta"]); if (!l.length) l = con(null); return una(l, "seguro") || { c: null, nivel: "seguro" }; }
+    if (f.origen === "Vi una publicidad") return una(con(null), "seguro") || { c: null, nivel: "seguro" };
     if (/^Anuncio/.test(f.canal)) return null;   // anuncio de otra plataforma (Google, TikTok)
     const porMensaje = !f.canal || f.canal === "WhatsApp" || f.canal === "Directo";
     const dijoRedes = !f.origen || f.origen === "Instagram" || f.origen === "Facebook";
-    if (porMensaje && dijoRedes) { const c = mejor(["mensajes", "mixta"]); if (c) return { c, nivel: "probable" }; }
+    if (porMensaje && dijoRedes) return una(con(["mensajes", "mixta"]), "probable");
     return null;
   }
 
@@ -1653,6 +1656,8 @@ ol{padding-left:20px}li{margin-bottom:6px}
     const camps = campanas();
     const filas = new Map();
     const fila = (c) => { const k = c ? c.id : "?"; if (!filas.has(k)) filas.set(k, { c, turnos: 0, tProb: 0, alq: 0, aProb: 0, ventas: 0, plata: 0, visitas: 0 }); return filas.get(k); };
+    const juntas = { c: null, turnos: 0, tProb: 0, alq: 0, aProb: 0, ventas: 0, plata: 0, visitas: 0, ids: new Set() };
+    const donde = (a) => { if (a.grupo) { a.grupo.forEach((c) => juntas.ids.add(c.id)); return juntas; } return fila(a.c); };
     const canales = {};
     const canal = (k) => (canales[k] = canales[k] || { visitas: 0, vieron: 0, whatsapp: 0, turnos: 0, vinieron: 0, alq: 0, ventas: 0, plata: 0 });
 
@@ -1660,36 +1665,37 @@ ol{padding-left:20px}li{margin-bottom:6px}
       if (!en(e.dia)) return;
       const c = canal(e.canal || "Directo"); c.visitas += e.visitas || 0; c.vieron += e.vieron || 0; c.whatsapp += e.whatsapp || 0;
       const a = atribuir({ canal: e.canal || "", campana: e.campana || "", origen: "" }, e.dia, camps);
-      if (a && a.nivel === "seguro") fila(a.c).visitas += e.visitas || 0;
+      if (a && a.nivel === "seguro") donde(a).visitas += e.visitas || 0;
     });
     TURNOS.forEach((t) => {
       const f = fechaTurno(t); if (!en(f)) return;
       const src = fuente(t), a = atribuir(src, f, camps);
       const c = canal(canalEf(src)); c.turnos++; if (t.estado === "vino") c.vinieron++;
-      if (a) { const x = fila(a.c); x.turnos++; if (a.nivel === "probable") x.tProb++; }
+      if (a) { const x = donde(a); x.turnos++; if (a.nivel === "probable") x.tProb++; }
     });
     ALQ.forEach((r) => {
       if (r.estado === "cancelado") return;
       const fr = diaDe(r.creado) || r.fecha_retiro; if (!en(fr)) return;
       const t = turnoDe(r, fr), src = fuente(r, t), a = atribuir(src, t ? fechaTurno(t) : fr, camps);
       const c = canal(canalEf(src)); c.alq++; c.plata += ingreso(r);
-      if (a) { const x = fila(a.c); x.alq++; x.plata += ingreso(r); if (a.nivel === "probable") x.aProb++; }
+      if (a) { const x = donde(a); x.alq++; x.plata += ingreso(r); if (a.nivel === "probable") x.aProb++; }
     });
     VENTAS.forEach((v) => {
       if (!en(v.fecha)) return;
       const t = turnoDe(v, v.fecha), src = fuente(v, t), a = atribuir(src, t ? fechaTurno(t) : v.fecha, camps);
       const c = canal(canalEf(src)); c.ventas++; c.plata += +v.precio || 0;
-      if (a) { const x = fila(a.c); x.ventas++; x.plata += +v.precio || 0; }
+      if (a) { const x = donde(a); x.ventas++; x.plata += +v.precio || 0; }
     });
 
     // una fila por campaña
     const lista = camps.map((c) => {
       const d = c.dias.filter((x) => en(x.dia));
-      return Object.assign({ inv: d.reduce((s, x) => s + x.gasto, 0), clics: d.reduce((s, x) => s + x.clics, 0), conv: d.reduce((s, x) => s + x.conv, 0) }, filas.get(c.id) || fila(c));
+      return Object.assign({ inv: d.reduce((s, x) => s + x.gasto, 0), clics: d.reduce((s, x) => s + x.clics, 0), conv: d.reduce((s, x) => s + x.conv, 0), junta: juntas.ids.has(c.id) }, filas.get(c.id) || fila(c));
     }).filter((x) => x.inv || x.turnos || x.alq || x.ventas).sort((a, b) => b.inv - a.inv || b.alq - a.alq);
+    const hayJuntas = !!(juntas.turnos || juntas.alq || juntas.ventas || juntas.visitas);
     const suelta = filas.get("?");
     if (suelta && (suelta.turnos || suelta.alq || suelta.ventas)) lista.push(Object.assign({ inv: 0, clics: 0, conv: 0 }, suelta));
-    const tot = lista.reduce((t, x) => { ["inv", "turnos", "tProb", "alq", "aProb", "ventas", "plata", "visitas"].forEach((k) => { t[k] += x[k] || 0; }); return t; }, { inv: 0, turnos: 0, tProb: 0, alq: 0, aProb: 0, ventas: 0, plata: 0, visitas: 0 });
+    const tot = lista.concat(hayJuntas ? [juntas] : []).reduce((t, x) => { ["inv", "turnos", "tProb", "alq", "aProb", "ventas", "plata", "visitas"].forEach((k) => { t[k] += x[k] || 0; }); return t; }, { inv: 0, turnos: 0, tProb: 0, alq: 0, aProb: 0, ventas: 0, plata: 0, visitas: 0 });
     const conMeta = camps.some((c) => c.meta);
 
     const detalle = (n, prob) => (!n ? "" : prob === 0 ? "todos seguros" : prob === n ? (n === 1 ? "probable" : "todos probables") : (n - prob) + " seguro" + (n - prob > 1 ? "s" : "") + " · " + prob + " probable" + (prob > 1 ? "s" : ""));
@@ -1703,30 +1709,39 @@ ol{padding-left:20px}li{margin-bottom:6px}
     const conProb = (n, prob) => n + (prob ? ` <span class="meta" style="font-size:11px;color:var(--ink-soft)">(${prob === n ? "prob." : prob + " prob."})</span>` : "");
     const COLS = ["Invertido", "En Meta", "Visitas web", "Turnos", "Alquileres", "Cada alquiler costó", "Dejaron", "Volvió"];
     const ETQ = COLS.map((l) => (l === "Cada alquiler costó" ? "Por alquiler" : l));   // etiqueta corta para el celular
+    const gris = (t) => `<span class="meta" style="font-size:11px;font-weight:400;color:var(--ink-soft)">${t}</span>`;
     const filaHtml = (x, total) => {
-      const c = x.c, tag = total ? "th" : "td";
-      const nombre = total ? "Total" : !c ? "Anuncio sin identificar" : esc(c.nombre);
-      const sub = total || !c ? "" : `<div class="meta" style="font-size:12px;font-weight:400;color:var(--ink-soft)">${c.meta && c.destino ? c.destino + " · " : ""}${esc(corto(c.desde))}${c.meta ? (c.hasta !== c.desde ? " al " + esc(corto(c.hasta)) : "") : (c.fin !== "9999-12-31" ? " al " + esc(corto(sumarDias(c.fin, -1))) : " en adelante")}</div>`;
-      const enMeta = total || !c || !c.meta ? "—" : c.tipo === "mensajes" ? x.conv + " chat" + (x.conv === 1 ? "" : "s") : x.clics + " clic" + (x.clics === 1 ? "" : "s");
+      const c = x.c, tag = total ? "th" : "td", sueltas = x === juntas;
+      const nombre = total ? "Total" : sueltas ? "Sin poder separar" : !c ? "Anuncio sin identificar" : esc(c.nombre);
+      const sub = total ? "" : sueltas ? `<div class="meta" style="font-size:12px;font-weight:400;color:var(--ink-soft)">llegaron mientras corrían ${juntas.ids.size} campañas a la vez: no se sabe cuál trajo a cada una</div>`
+        : !c ? "" : `<div class="meta" style="font-size:12px;font-weight:400;color:var(--ink-soft)">${c.meta && c.destino ? c.destino + " · " : ""}${esc(corto(c.desde))}${c.meta ? (c.hasta !== c.desde ? " al " + esc(corto(c.hasta)) : "") : (c.fin !== "9999-12-31" ? " al " + esc(corto(sumarDias(c.fin, -1))) : " en adelante")}</div>`;
+      // lo que informa Meta: chats (o clics) y cuánto costó cada uno. Esto sí es exacto por campaña.
+      const esChat = c && c.tipo === "mensajes", n = c ? (esChat ? x.conv : x.clics) : 0;
+      const enMeta = total || !c || !c.meta ? "—" : n + (esChat ? " chat" : " clic") + (n === 1 ? "" : "s") + (n && x.inv ? "<br>" + gris(nb(peso(Math.round(x.inv / n))) + " c/u") : "");
+      const propios = x.turnos || x.alq || x.ventas;
+      const mas = x.junta ? gris("juntas ↓") : "";   // parte de sus resultados está en la fila "Sin poder separar"
       const celdas = [
-        peso(x.inv), enMeta,
-        x.visitas || (total || (c && c.tipo === "mensajes") ? "—" : 0),
-        conProb(x.turnos, x.tProb),
-        conProb(x.alq, x.aProb) + (x.ventas ? " + " + x.ventas + " venta" + (x.ventas > 1 ? "s" : "") : ""),
-        x.inv && x.alq ? peso(Math.round(x.inv / x.alq)) : "—",
-        peso(x.plata),
-        `<span style="font-weight:600;color:${x.inv && x.plata < x.inv ? "var(--bad)" : "inherit"}">${x.inv ? veces(x.plata, x.inv) : "—"}</span>`
+        sueltas ? "—" : peso(x.inv), enMeta,
+        x.visitas || (!total && !sueltas && c && c.tipo === "web" ? (x.junta && juntas.visitas ? mas : 0) : "—"),
+        x.junta && !x.turnos ? mas : conProb(x.turnos, x.tProb) + (mas ? " + " + mas : ""),
+        x.junta && !x.alq && !x.ventas ? mas : conProb(x.alq, x.aProb) + (x.ventas ? " + " + x.ventas + " venta" + (x.ventas > 1 ? "s" : "") : "") + (mas ? " + " + mas : ""),
+        !sueltas && !x.junta && x.inv && x.alq ? peso(Math.round(x.inv / x.alq)) : "—",
+        x.junta && !propios ? "—" : peso(x.plata),
+        sueltas || x.junta ? "—" : `<span style="font-weight:600;color:${x.inv && x.plata < x.inv ? "var(--bad)" : "inherit"}">${x.inv ? veces(x.plata, x.inv) : "—"}</span>`
       ];
       return `<tr><${tag}>${nombre}${sub}</${tag}>` + celdas.map((v, i) => `<${tag} class="n" data-l="${ETQ[i]}"><span>${v}</span></${tag}>`).join("") + `</tr>`;
     };
     $("p-campanas").innerHTML = lista.length
       ? `<thead><tr><th>Campaña</th>${COLS.map((l) => `<th class="n">${l}</th>`).join("")}</tr></thead><tbody>`
-        + lista.map((x) => filaHtml(x)).join("") + (lista.length > 1 ? filaHtml(Object.assign({ c: null }, tot), true) : "") + `</tbody>`
+        + lista.map((x) => filaHtml(x)).join("") + (hayJuntas ? filaHtml(juntas) : "") + (lista.length > 1 || hayJuntas ? filaHtml(Object.assign({ c: null }, tot), true) : "") + `</tbody>`
       : `<tbody><tr><td class="empty">${conMeta || (META && META.token) ? "No hubo publicidad en este período." : "Cuando conectes Meta (o cargues un gasto de Publicidad), acá vas a ver cada campaña con lo que invertiste y los alquileres que trajo."}</td></tr></tbody>`;
 
     const notas = [];
     if (tot.tProb || tot.aProb || lista.some((x) => x.c && x.c.tipo === "mensajes")) notas.push(`<strong>Seguro</strong> = entró con el link del anuncio (o dijo que vio una publicidad). <strong>Probable (prob.)</strong> = llegó por WhatsApp o sin dato mientras había un anuncio a WhatsApp corriendo: lo que se habla adentro de WhatsApp no se puede leer, así que es una estimación.`);
-    lista.filter((x) => x.c && x.c.meta && x.c.tipo === "web" && x.inv > 0 && !x.visitas).forEach((x) => notas.push(`⚠️ <strong>${esc(x.c.nombre)}</strong> manda gente a la web pero no llegó ninguna visita marcada como anuncio. Revisá que el link del anuncio sea el de “Links para usar” (termina en <strong>?o=anuncio</strong>).`));
+    if (hayJuntas) notas.push(`Cuando corren <strong>varias campañas a la vez</strong>, lo que trajeron va junto en “Sin poder separar”: no hay forma de saber cuál de ellas trajo cada chat. El total de arriba sí las cuenta a todas.`);
+    const chats = lista.filter((x) => x.c && x.c.meta && x.c.tipo === "mensajes" && x.conv > 0 && x.inv > 0).map((x) => ({ n: x.c.nombre, v: x.inv / x.conv })).sort((a, b) => a.v - b.v);
+    if (chats.length > 1) notas.push(`Para comparar campañas de WhatsApp mirá <strong>cuánto costó cada chat</strong> (ese dato sí es exacto): el más barato fue <strong>${esc(chats[0].n)}</strong> (${peso(Math.round(chats[0].v))}) y el más caro <strong>${esc(chats[chats.length - 1].n)}</strong> (${peso(Math.round(chats[chats.length - 1].v))}).`);
+    lista.filter((x) => x.c && x.c.meta && x.c.tipo === "web" && x.inv > 0 && !x.visitas && !(x.junta && juntas.visitas)).forEach((x) => notas.push(`⚠️ <strong>${esc(x.c.nombre)}</strong> manda gente a la web pero no llegó ninguna visita marcada como anuncio. Revisá que el link del anuncio sea el de “Links para usar” (termina en <strong>?o=anuncio</strong>).`));
     const aMano = GASTOS.filter((g) => !g.auto && g.categoria === "Publicidad" && conMeta && g.fecha >= ((META && META.desde) || "0000"));
     if (aMano.length) notas.push(`⚠️ Tenés ${peso(aMano.reduce((s, g) => s + (+g.monto || 0), 0))} de publicidad cargados <strong>a mano</strong> en Gastos. Si eran anuncios de Meta, borralos: ahora ese gasto entra solo y se estaría contando dos veces.`);
     notas.push(`Un turno o un alquiler se le cuenta a una campaña hasta ${VENTANA} días después de su último gasto. Los alquileres se cuentan el día que los cargaste.`);
