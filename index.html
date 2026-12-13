@@ -767,6 +767,8 @@ const ALIAS_SENA = "kiarita2022";
 const APERTURA = "2026-12-01";
 const DIAS_CERRADOS = [];
 const HORARIOS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "19:00"];
+// Con cuántas horas de anticipación, como mínimo, se puede sacar un turno (0 = sin límite)
+const ANTICIPACION_HORAS = 3;
 // Mostrar catálogo, accesorios y panel de vestidos (true / false)
 const MOSTRAR_CATALOGO = true;
 // Usuario de Instagram sin @. Ej: "sakura.vestidos"
@@ -1025,7 +1027,7 @@ const VESTIDOS = [
     ],
     colores: [
       { color: "Petróleo", talle: "S", hex: "#1F4E55", fotos: ["mizu-petroleo-s-frente.jpg", "mizu-petroleo-s-espalda.jpg"] },
-      { color: "Marrón", talle: "M", hex: "#5A3E36", fotos: ["mizu-marron-frente.jpg", "mizu-marron-espalda.jpg"] }
+      { color: "Marrón", talle: "S · M", hex: "#5A3E36", fotos: ["mizu-marron-frente.jpg", "mizu-marron-espalda.jpg"] }
     ]
   },
   {
@@ -1690,7 +1692,9 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
   const primero = apertura > hoy ? apertura : hoy;
   let mes = new Date(primero.getFullYear(), primero.getMonth(), 1);
   let dia = null, hora = null;
-  const abierto = d => d >= primero && !DIAS_CERRADOS.includes(d.getDay());
+  // un horario se puede elegir solo si falta la anticipación mínima
+  const aTiempo = (d, h) => { const [hh, mm] = h.split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm).getTime() - Date.now() >= ANTICIPACION_HORAS * 36e5; };
+  const abierto = d => d >= primero && !DIAS_CERRADOS.includes(d.getDay()) && HORARIOS.some(h => aTiempo(d, h));
   const lindo = d => DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()];
 
   function cal() {
@@ -1712,9 +1716,10 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
   }
   function slots() {
     document.getElementById("slots-day").textContent = dia ? "Horarios del " + DIAS[dia.getDay()] + " " + dia.getDate() : "Elegí un día";
+    if (dia && hora && !aTiempo(dia, hora)) hora = null;
     document.getElementById("rt-cont").disabled = !(dia && hora);
     const fill = (el, list) => { el.innerHTML = ""; list.forEach(h => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "slot" + (h === hora ? " on" : ""); b.textContent = h; b.disabled = !dia;
+      const b = document.createElement("button"); b.type = "button"; b.className = "slot" + (h === hora ? " on" : ""); b.textContent = h; b.disabled = !dia || !aTiempo(dia, h);
       b.addEventListener("click", () => { hora = h; slots(); build(); }); el.appendChild(b); }); };
     fill(document.getElementById("slots-am"), HORARIOS.filter(h => parseInt(h) < 15));
     fill(document.getElementById("slots-pm"), HORARIOS.filter(h => parseInt(h) >= 15));
@@ -1756,6 +1761,8 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     document.getElementById("t-con").value = btn.dataset.con; build();
   }));
   // guarda el pedido en el panel (si la base está conectada); WhatsApp se abre igual
+  // si mientras completaba los datos el horario quedó demasiado cerca, vuelve a elegir
+  send.addEventListener("click", e => { if (dia && hora && !aTiempo(dia, hora)) { e.preventDefault(); e.stopImmediatePropagation(); hora = null; cal(); slots(); irPaso(1); } });
   let ultimo = "";
   send.addEventListener("click", () => { px("Schedule", { content_name: "turno de prueba" }); });
   send.addEventListener("click", () => {
