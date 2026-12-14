@@ -162,6 +162,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <button class="tab" data-v="hoy" aria-selected="true">Hoy</button>
       <button class="tab" data-v="turnos">Turnos</button>
       <button class="tab" data-v="alquileres">Alquileres</button>
+      <button class="tab" data-v="senas">Señas</button>
       <button class="tab" data-v="vestidos">Vestidos</button>
       <button class="tab" data-v="ventas">Ventas</button>
       <button class="tab" data-v="interes">Más vistos</button>
@@ -213,6 +214,19 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
         <button class="chip" data-f="todos" aria-pressed="false">Todos</button>
       </div>
       <div class="list" id="a-lista"></div>
+    </section>
+
+    <!-- SEÑAS -->
+    <section class="view" id="v-senas">
+      <div class="head"><h2>Señas</h2><span class="sp"></span><button class="btn petal" id="se-nueva">+ Registrar seña</button></div>
+      <div class="grid g4" id="se-stats"></div>
+      <div class="card" style="margin-top:16px"><h3>Vestidos señados</h3>
+        <p class="empty" style="margin:4px 0 10px">Vestidos reservados con seña: para qué fecha son, quién los señó y cuánto dejó.</p>
+        <div class="list" id="se-vestidos"></div></div>
+      <div class="card" style="margin-top:16px"><h3>Señas sin vestido asignado</h3>
+        <p class="empty" style="margin:4px 0 10px">Plata que te dejaron y todavía no pasaste a un alquiler. Con "Usar en alquiler" queda enganchada al vestido.</p>
+        <div class="list" id="se-sueltas"></div></div>
+      <p class="empty" style="margin-top:14px">Todas estas señas ya están sumadas en Ganancias, sin cargar nada extra: las sueltas el día que las recibiste y las de un vestido dentro del total de ese alquiler.</p>
     </section>
 
     <!-- VESTIDOS (stock) -->
@@ -318,6 +332,10 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <div class="card" style="margin-top:16px"><h3>Señas e ingresos sueltos</h3>
         <p class="empty" style="margin:4px 0 10px">Plata que entró sin un alquiler cargado todavía (por ejemplo, una seña de alguien que no eligió vestido). Suma a tus ingresos. Cuando elija el vestido, tocá <strong>"Usar en alquiler"</strong> y la seña pasa al alquiler sin contarse dos veces.</p>
         <div class="list" id="in-lista"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Alquileres que suman</h3>
+        <p class="empty" style="margin:4px 0 10px">Cada alquiler cuenta por el precio total del vestido, en el mes en que lo retiran.</p>
+        <div class="list" id="g-alq"></div>
       </div>
       <div class="grid g2" style="margin-top:16px">
         <div class="card"><h3>Ingresos por mes</h3><div class="bars" id="g-meses" style="margin-top:12px"></div></div>
@@ -665,7 +683,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     pintar();
     sincronizarMeta(false);   // si pasó más de media hora, trae lo nuevo de Meta sin que toques nada
   }
-  function pintar() { pintarHoy(); pintarTurnos(); pintarAlq(); pintarStock(); pintarVentas(); pintarGastos(); pintarInteres(); pintarGanancias(); pintarPublicidad(); }
+  function pintar() { pintarHoy(); pintarTurnos(); pintarAlq(); pintarSenas(); pintarStock(); pintarVentas(); pintarGastos(); pintarInteres(); pintarGanancias(); pintarPublicidad(); }
 
   /* ---------- pestañas ---------- */
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
@@ -676,6 +694,10 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
 
   /* ---------- helpers de estado ---------- */
   const atrasado = (r) => r.estado === "retirado" && r.fecha_devolucion < HOY;
+  const diasAtraso = (r) => atrasado(r) ? Math.max(0, -enDias(r.fecha_devolucion)) : 0;
+  const recargoAtraso = (r) => Math.round((r.precio || 0) * 0.1 * diasAtraso(r));   // 10 % del valor del vestido por cada día
+  const LINK_TURNO = "https://sakuravestidos.com/?turno=";
+  const TIMBRE = "06#";
   const garantiaPendiente = (r) => r.estado === "devuelto" && !r.garantia_devuelta && r.garantia > 0;
   const saldo = (r) => r.pagado_total ? 0 : Math.max(0, (r.precio || 0) - (r.sena || 0));
   const compania = (n) => !n ? "viene sola" : n === 1 ? "+1 persona" : n === 2 ? "+2 personas" : "+3 o más";
@@ -706,7 +728,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <div class="t"><strong>${esc(r.clienta)}</strong><span class="meta">${esc(r.vestido)}${r.color ? " · " + esc(r.color) : ""}</span></div>
       <div class="meta">${ms.map(([k]) => k === "retiro" ? "Retira " + rel(r.fecha_retiro) : k === "devolucion" ? "Devuelve " + rel(r.fecha_devolucion) : "Tenía que devolver el " + corto(r.fecha_devolucion)).join(" · ")}</div>
       <div class="acts">${ms.map((m) => botonAviso(r, m)).join("")}</div></div>`).join("") : "";
-    const turnosAvisar = TURNOS.map((t) => [t, msjTurno(t).filter(([k]) => k === "t-recordar" && !(t.avisos || []).includes(k))]).filter(([, m]) => m.length);
+    const turnosAvisar = TURNOS.map((t) => [t, msjTurno(t).filter(([k]) => (k === "t-recordar" || k === "t-reconfirmar") && !(t.avisos || []).includes(k))]).filter(([, m]) => m.length);
     $("hoy-avisar").innerHTML += turnosAvisar.map(([t, ms]) => `<div class="row">
       <div class="t"><strong>${esc(t.nombre || "Sin nombre")}</strong><span class="meta">Turno ${rel(t.dia)} a las ${esc(t.hora)}</span></div>
       <div class="acts">${ms.map((m) => botonTurno(t, m)).join("")}</div></div>`).join("");
@@ -731,7 +753,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   function filaTurno(t) {
     const opts = ["pendiente", "confirmado", "vino", "no vino", "cancelado"].map((s) => `<option ${s === t.estado ? "selected" : ""}>${s}</option>`).join("");
     return `<div class="row">
-      <div class="t"><strong>${esc(t.hora)} · ${esc(t.nombre || "Sin nombre")}</strong><span class="pill ${esc(t.estado)}">${esc(t.estado)}</span><span class="meta">${t.dia !== HOY ? esc(lindo(t.dia)) : "hoy"}</span></div>
+      <div class="t"><strong>${esc(t.hora)} · ${esc(t.nombre || "Sin nombre")}</strong><span class="pill ${esc(t.estado)}">${esc(t.estado)}</span>${t.tipo === "retiro" || t.tipo === "devolucion" ? `<span class="pill retirado">${t.tipo === "retiro" ? "retira vestido" : "devuelve vestido"}</span>` : ""}<span class="meta">${t.dia !== HOY ? esc(lindo(t.dia)) : "hoy"}</span></div>
       <div class="meta">${esc(t.evento || "")}${t.fecha_evento ? " · evento el " + esc(corto(t.fecha_evento)) : ""} · ${compania(t.acompanantes)}${t.busca ? " · busca: " + esc(t.busca) : ""}${canalEf(fuente(t)) !== SIN_DATO ? " · vino por " + esc(canalEf(fuente(t))) : ""}</div>
       ${t.nota ? `<div class="meta">“${esc(t.nota)}”</div>` : ""}
       <div class="acts">
@@ -749,10 +771,14 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     const n = (t.nombre || "").trim().split(/\s+/)[0] || "";
     const out = [], d = enDias(t.dia);
     const activo = t.estado === "pendiente" || t.estado === "confirmado";
-    if (t.estado === "pendiente" && d >= 0) out.push(["t-confirmar", "Confirmar turno", `Hola ${n}! 🌸 Te escribo de Sakura para confirmar tu turno ${rel(t.dia)} a las ${t.hora} hs en ${LUGAR}.\n\n¿Me confirmás que venís? Respondé *SÍ* para confirmar o avisame si necesitás cambiarlo 💗`]);
-    if (activo && (d === 0 || d === 1)) out.push(["t-recordar", "Recordar turno", `Hola ${n}! 🌸 Te recuerdo tu turno ${rel(t.dia)} a las ${t.hora} hs en Sakura (${LUGAR}).\n\nSi podés, traé los zapatos que pensás usar en tu evento 👠 Si no vas a poder venir avisame así le doy el lugar a otra clienta. ¡Te esperamos! 💗`]);
-    if (t.estado === "no vino") out.push(["t-reprogramar", "Ofrecer otro día", `Hola ${n}! 🌸 Te esperábamos en Sakura. ¿Querés que te reserve otro día para probarte los vestidos? Tengo turnos libres esta semana 💗`]);
-    if (t.estado === "vino") out.push(["t-gracias", "Agradecer visita", `Hola ${n}! Gracias por venir a Sakura 🌸 Si te quedaste pensando en algún vestido, avisame y te lo reservo para tu fecha 💗`]);
+    const esRet = t.tipo === "retiro", esDev = t.tipo === "devolucion", prueba = !esRet && !esDev;
+    const para = esRet ? " para retirar tu vestido" : esDev ? " para devolver tu vestido" : "";
+    const llegar = `Cuando llegues tocá el timbre *${TIMBRE}* 🔔`;
+    if (t.estado === "pendiente" && d >= 0) out.push(["t-confirmar", "Confirmar turno", `Hola ${n}! 🌸 Te escribo de Sakura para confirmar tu turno${para} ${rel(t.dia)} a las ${t.hora} hs en ${LUGAR}.\n\n¿Me confirmás que venís? Respondé *SÍ* para confirmar o avisame si necesitás cambiarlo 💗`]);
+    if (activo && d === 1) out.push(["t-recordar", "Recordar (24 hs antes)", `Hola ${n}! 🌸 Te recuerdo tu turno${para} mañana a las ${t.hora} hs en Sakura (${LUGAR}).\n\n` + (prueba ? "Si podés, traé los zapatos que pensás usar en tu evento 👠 " : esDev ? "Traé el vestido sin lavar, de la tintorería nos encargamos nosotras. " : "Acordate de traer tu DNI. ") + `${llegar}\n\nSi no vas a poder venir avisame así le doy el lugar a otra clienta. ¡Te esperamos! 💗`]);
+    if (activo && d === 0) out.push(["t-reconfirmar", "Reconfirmar (4 hs antes)", `Hola ${n}! 🌸 Te reconfirmo tu turno${para} de hoy a las ${t.hora} hs en Sakura (${LUGAR}).\n\n¿Me confirmás que venís? Respondé *SÍ* 💗\n\n${llegar}`]);
+    if (prueba && t.estado === "no vino") out.push(["t-reprogramar", "Ofrecer otro día", `Hola ${n}! 🌸 Te esperábamos en Sakura. ¿Querés que te reserve otro día para probarte los vestidos? Tengo turnos libres esta semana 💗`]);
+    if (prueba && t.estado === "vino") out.push(["t-gracias", "Agradecer visita", `Hola ${n}! Gracias por venir a Sakura 🌸 Si te quedaste pensando en algún vestido, avisame y te lo reservo para tu fecha 💗`]);
     return out;
   }
   const botonTurno = (t, [k, label, texto]) => {
@@ -789,12 +815,12 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     if (r.estado === "reservado") {
       out.push(["confirmacion", "Confirmar reserva", `Hola ${n}! 🌸 Te confirmo la reserva del vestido ${prenda} en Sakura.\n\n• Retiro: ${lindo(r.fecha_retiro)}\n• Devolución: ${lindo(r.fecha_devolucion)}\n• Alquiler: ${peso(r.precio)}` + (r.sena ? `\n• Seña recibida: ${peso(r.sena)}` : "") + (saldo(r) ? `\n• Saldo al retirar: ${peso(saldo(r))}` : "") + (r.garantia ? `\n• Depósito en garantía al retirar: ${peso(r.garantia)} (te lo devolvemos cuando vuelve el vestido)` : "") + `\n\nEstamos en ${LUGAR}, ${HORARIO}. Cualquier cosa me escribís 💗`]);
       const d = enDias(r.fecha_retiro);
-      if (d >= 0 && d <= 2) out.push(["retiro", "Recordar retiro", `Hola ${n}! 🌸 Te recuerdo que ${rel(r.fecha_retiro)} podés pasar a retirar tu vestido ${prenda} por Sakura (${LUGAR}), de 10 a 14 o de 18 a 20 hs.\n\nAcordate de traer tu DNI` + (saldo(r) ? `, el saldo de ${peso(saldo(r))}` : "") + (r.garantia ? ` y el depósito en garantía de ${peso(r.garantia)}` : "") + `. ¡Te esperamos!`]);
+      if (d >= 0 && d <= 2) out.push(["retiro", "Recordar retiro", `Hola ${n}! 🌸 Te recuerdo que ${rel(r.fecha_retiro)} retirás tu vestido ${prenda} por Sakura (${LUGAR}).\n\nEl retiro es con turno, sacalo acá: ${LINK_TURNO}retiro\n\nAcordate de traer tu DNI` + (saldo(r) ? `, el saldo de ${peso(saldo(r))}` : "") + (r.garantia ? ` y el depósito en garantía de ${peso(r.garantia)}` : "") + `. ¡Te esperamos!`]);
       else if (saldo(r) > 0) out.push(["saldo", "Recordar saldo", `Hola ${n}! 🌸 Te escribo por tu vestido ${prenda} para el ${lindo(r.fecha_retiro)}. Te recuerdo que al retirarlo quedan ${peso(saldo(r))} de saldo` + (r.garantia ? ` y el depósito en garantía de ${peso(r.garantia)}` : "") + `. Si preferís, podés transferirme el saldo antes. ¡Gracias!`]);
     }
     if (r.estado === "retirado") {
-      if (atrasado(r)) out.push(["atraso", "Devolución atrasada", `Hola ${n}! ¿Cómo estás? La devolución del vestido ${prenda} era el ${lindo(r.fecha_devolucion)}. ¿Cuándo podés acercarlo? Te recuerdo que cada día extra suma el 10 % del alquiler (${peso((r.precio || 0) * 0.1)} por día). ¡Gracias!`]);
-      else if (enDias(r.fecha_devolucion) <= 1) out.push(["devolucion", "Recordar devolución", `Hola ${n}! 💗 Espero que la hayas pasado divino. Te recuerdo que ${rel(r.fecha_devolucion)} es la devolución del vestido ${prenda}, de 10 a 14 o de 18 a 20 hs en Sakura (${LUGAR}). Traelo sin lavar, de la tintorería nos encargamos nosotras 🌸`]);
+      if (atrasado(r)) out.push(["atraso", "Devolución atrasada", `Hola ${n}! ¿Cómo estás? La devolución del vestido ${prenda} era el ${lindo(r.fecha_devolucion)}. ¿Cuándo podés acercarlo? Sacá tu turno de devolución acá: ${LINK_TURNO}devolucion\n\nTe recuerdo que cada día que pasa de la fecha pactada suma el 10 % del valor del vestido (${peso((r.precio || 0) * 0.1)} por día). Hasta hoy van ${diasAtraso(r)} día${diasAtraso(r) === 1 ? "" : "s"}: ${peso(recargoAtraso(r))}. ¡Gracias!`]);
+      else if (enDias(r.fecha_devolucion) <= 1) out.push(["devolucion", "Recordar devolución", `Hola ${n}! 💗 Espero que la hayas pasado divino. Te recuerdo que ${rel(r.fecha_devolucion)} es la devolución del vestido ${prenda} en Sakura (${LUGAR}).\n\nLa devolución es con turno, sacalo acá: ${LINK_TURNO}devolucion\n\nTraelo sin lavar, de la tintorería nos encargamos nosotras 🌸 Te recuerdo que cada día que pasa de la fecha pactada suma el 10 % del valor del vestido (${peso((r.precio || 0) * 0.1)} por día).`]);
     }
     if (r.estado === "devuelto") out.push(["gracias", "Agradecer", `Hola ${n}! Gracias por elegir Sakura 🌸 ` + (r.garantia_devuelta ? "Ya te devolvimos la garantía. " : "") + `Si tenés fotos con el vestido nos encantaría verlas` + (IG ? ` y que nos etiquetes en Instagram @${IG}` : "") + ` 💗 ¡Te esperamos para tu próximo evento!`]);
     return out;
@@ -808,6 +834,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     const est = atrasado(r) ? `<span class="pill atrasado">atrasado</span>` : `<span class="pill ${esc(r.estado)}">${esc(r.estado)}</span>`;
     const avisos = [];
     if (r.estado !== "cancelado" && saldo(r) > 0) avisos.push("falta cobrar " + peso(saldo(r)));
+    if (atrasado(r)) avisos.push(diasAtraso(r) + (diasAtraso(r) === 1 ? " día" : " días") + " de atraso · recargo " + peso(recargoAtraso(r)) + " (10 % por día)");
     if (garantiaPendiente(r)) avisos.push("devolver garantía " + peso((r.garantia || 0) - (r.descuento_garantia || 0)));
     if (!r.dni && r.estado === "reservado") avisos.push("falta DNI para el contrato");
     const link = wa(r.telefono);
@@ -835,6 +862,31 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     if (aFiltro === "devuelto" || aFiltro === "todos") l.reverse();
     if (aBusca) l = l.filter((r) => (r.clienta + " " + r.vestido + " " + (r.color || "")).toLowerCase().includes(aBusca));
     $("a-lista").innerHTML = l.length ? l.map(filaAlq).join("") : `<div class="empty">No hay alquileres acá.</div>`;
+  }
+
+  /* ---------- SEÑAS ---------- */
+  function pintarSenas() {
+    const senados = ALQ.filter((r) => r.estado === "reservado" && (+r.sena || 0) > 0).sort((a, b) => (a.fecha_retiro < b.fecha_retiro ? -1 : a.fecha_retiro > b.fecha_retiro ? 1 : 0));
+    const sueltas = INGRESOS.filter((x) => x.tipo === "Seña" && x.estado === "a cuenta");
+    const totV = senados.reduce((t, r) => t + (+r.sena || 0), 0), totS = sueltas.reduce((t, x) => t + (+x.monto || 0), 0);
+    const falta = senados.reduce((t, r) => t + saldo(r), 0);
+    $("se-stats").innerHTML = [
+      ["Vestidos señados", senados.length, peso(totV) + " en señas"],
+      ["Señas sin vestido", sueltas.length, peso(totS)],
+      ["Total señado", peso(totV + totS), "lo que ya te dejaron"],
+      ["Falta cobrar al retirar", peso(falta), "saldo de los vestidos señados"]
+    ].map(([l, n, sub]) => `<div class="card stat"><div class="lbl">${l}</div><div class="num">${n}</div><div class="sub">${sub}</div></div>`).join("");
+    $("se-vestidos").innerHTML = senados.length ? senados.map((r) => {
+      const link = wa(r.telefono);
+      return `<div class="row">
+      <div class="t"><strong>${esc(r.vestido)}${r.color ? " · " + esc(r.color) : ""}${r.talle ? " · " + esc(r.talle) : ""}</strong><span class="pill reservado">seña ${peso(r.sena)}</span><span class="meta">${esc(r.clienta)}</span></div>
+      <div class="meta">${r.fecha_evento ? `<strong style="color:var(--ink)">Evento ${esc(corto(r.fecha_evento))}</strong> · ` : ""}Retira ${esc(lindo(r.fecha_retiro))} · devuelve ${esc(corto(r.fecha_devolucion))}${r.evento ? " · " + esc(r.evento) : ""}</div>
+      <div class="meta">Alquiler <span class="money">${peso(r.precio)}</span> · dejó <span class="money">${peso(r.sena)}</span>${r.medio_pago ? " (" + esc(r.medio_pago) + ")" : ""} · ${saldo(r) ? `<strong style="color:var(--warn)">falta cobrar ${peso(saldo(r))}</strong>` : "ya pagó todo"}</div>
+      <div class="acts"><button class="ghost small" data-alq-edit="${r.id}">Editar</button>${link ? `<a class="ghost small" href="${esc(link)}" target="_blank" rel="noopener">Chat</a>` : ""}</div></div>`; }).join("") : `<div class="empty">No hay vestidos reservados con seña.</div>`;
+    $("se-sueltas").innerHTML = sueltas.length ? sueltas.map((x) => `<div class="row">
+      <div class="t"><strong>${peso(+x.monto || 0)}</strong><span class="pill pendiente">sin vestido</span><span class="meta">${esc(x.clienta || "Sin nombre")} · ${esc(corto(x.fecha))}${x.medio_pago ? " · " + esc(x.medio_pago) : ""}</span></div>
+      ${x.nota ? `<div class="meta">“${esc(x.nota)}”</div>` : ""}
+      <div class="acts"><button class="ghost small" data-ing-usar="${x.id}">Usar en alquiler</button><button class="ghost small" data-ing-dev="${x.id}">La devolví</button><button class="ghost small" data-ing-edit="${x.id}">Editar</button></div></div>`).join("") : `<div class="empty">No hay señas sueltas.</div>`;
   }
 
   /* ---------- formulario ---------- */
@@ -1441,6 +1493,7 @@ ol{padding-left:20px}li{margin-bottom:6px}
     $("dlg-ing").showModal();
   }
   $("in-nuevo").addEventListener("click", () => abrirIng(null));
+  $("se-nueva").addEventListener("click", () => abrirIng(null));
   $("in-cancelar").addEventListener("click", () => $("dlg-ing").close());
   $("f-ing").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1531,6 +1584,15 @@ ol{padding-left:20px}li{margin-bottom:6px}
     $("g-tabla").innerHTML = `<thead><tr><th>Mes</th><th class="n">Turnos</th><th class="n">Vinieron</th><th class="n">Alquileres</th><th class="n">Cancelados</th><th class="n">Ventas</th><th class="n">Ingresos</th><th class="n">Gastos</th><th class="n">Ganancia</th></tr></thead><tbody>`
       + meses.map((x) => `<tr><td style="text-transform:capitalize">${x.m}</td><td class="n">${x.turnos}</td><td class="n">${x.vinieron}</td><td class="n">${x.n}</td><td class="n">${x.canc}</td><td class="n">${x.ventas ? x.ventas + " · " + peso(x.pv) : 0}</td><td class="n">${peso(x.plata)}</td><td class="n">${peso(x.gm)}</td><td class="n" style="font-weight:600;color:${x.plata - x.gm < 0 ? "var(--bad)" : "inherit"}">${peso(x.plata - x.gm)}</td></tr>`).join("")
       + `<tr><th>Total</th><th class="n">${meses.reduce((s, x) => s + x.turnos, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.vinieron, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.n, 0)}</th><th class="n">${meses.reduce((s, x) => s + x.canc, 0)}</th><th class="n">${ventasAnio.length}</th><th class="n">${peso(total)}</th><th class="n">${peso(totGastos)}</th><th class="n">${peso(total - totGastos)}</th></tr></tbody>`;
+
+    const lista = delAnio.slice().sort((x, y) => (x.fecha_retiro < y.fecha_retiro ? 1 : -1));
+    $("g-alq").innerHTML = lista.length ? lista.slice(0, 80).map((r) => {
+      const canc = r.estado === "cancelado", falta = canc ? 0 : saldo(r);
+      return `<div class="row">
+      <div class="t"><strong>${peso(ingreso(r))}</strong><span class="pill ${canc ? "cancelado" : falta ? "pendiente" : "vino"}">${canc ? "cancelado · quedó la seña" : falta ? "falta cobrar " + peso(falta) : "cobrado"}</span><span class="meta">Retiro ${esc(corto(r.fecha_retiro))} · ${esc(r.clienta || "")} · ${esc(r.vestido || "")}${r.color ? " " + esc(r.color) : ""}</span></div>
+      ${r.descuento_garantia ? `<div class="meta">Incluye ${peso(r.descuento_garantia)} descontados de la garantía</div>` : ""}
+      </div>`; }).join("") + (lista.length > 80 ? `<div class="empty">Y ${lista.length - 80} más.</div>` : "") + `<div class="row"><div class="t"><strong>${peso(delAnio.reduce((s, r) => s + ingreso(r), 0))}</strong><span class="meta">Total de alquileres ${sel}</span></div></div>`
+      : `<div class="empty">Todavía no hay alquileres cargados en ${sel}.</div>`;
 
     pintarIngresos();
   }

@@ -488,6 +488,14 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .tform.t2 input:not([type=checkbox]), .tform.t2 select, .tform.t2 textarea { border-radius: 10px; border-color: #EBC4D1; background: transparent; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .seg button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; padding: 0 16px; border: 1px solid #EBC4D1; border-radius: 10px; background: transparent; font: inherit; font-size: 16px; color: var(--ink); cursor: pointer; text-align: left; }
+.seg.seg3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; }
+.rt-para { font-size: 15px; margin: 0 0 8px; color: var(--ink); }
+@media (max-width: 560px) { .seg.seg3 { grid-template-columns: 1fr; gap: 8px; } }
+.llegue { position: fixed; inset: 0; z-index: 9999; background: #FBEAEE; color: #5A1F33; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 14px; }
+.llegue h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 44px; line-height: 1; margin: 0; }
+.llegue .tim { font-size: 64px; font-weight: 700; letter-spacing: 4px; background: #fff; border-radius: 18px; padding: 14px 34px; border: 2px solid #5A1F33; }
+.llegue p { font-size: 18px; margin: 0; max-width: 420px; }
+.llegue button { margin-top: 10px; border: 0; background: #5A1F33; color: #fff; border-radius: 999px; padding: 14px 30px; font: inherit; font-size: 16px; cursor: pointer; }
 .seg button svg { width: 20px; height: 20px; opacity: 0; flex: none; }
 .seg button[aria-checked="true"] { background: #F8E1E8; border: 1.5px solid var(--ink); }
 .seg button[aria-checked="true"] svg { opacity: 1; }
@@ -628,7 +636,7 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
         <div><h3>Depósito</h3><p>Un depósito en garantía al retirar, que se devuelve cuando el vestido vuelve en buen estado.</p></div>
         <div><h3>Documento</h3><p>Firmás un contrato simple con tu DNI.</p></div>
         <div><h3>Retiro</h3><p>Uno o dos días antes del evento, en el showroom.</p></div>
-        <div><h3>Devolución</h3><p>Uno o dos días después. Cada día extra suma el 10 % del alquiler.</p></div>
+        <div><h3>Devolución</h3><p>Uno o dos días después. Con turno de devolución. Cada día que pasa de la fecha pactada suma el 10 % del valor del vestido.</p></div>
         <div><h3>Tintorería</h3><p>Incluida: devolvelo sin lavar, nosotras nos encargamos.</p></div>
       </div>
     </div>
@@ -651,6 +659,13 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
     <div class="wrap">
       <div class="rt-head"><h2 class="rt-title">Reservar turno</h2><span class="rt-step" id="rt-step">1 de 2</span></div>
       <div class="rt-paso" id="rt-p1">
+      <p class="rt-para" id="t-tipo-lbl">¿Para qué es el turno?</p>
+      <input type="hidden" id="t-tipo" value="prueba">
+      <div class="seg seg3" role="radiogroup" aria-labelledby="t-tipo-lbl">
+        <button type="button" role="radio" aria-checked="true" data-tipo="prueba">Probarme vestidos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" role="radio" aria-checked="false" data-tipo="retiro">Retirar mi vestido<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" role="radio" aria-checked="false" data-tipo="devolucion">Devolver mi vestido<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div class="agenda">
         <div class="cal" id="cal">
           <div class="cal-head"><button type="button" class="cal-nav" id="cal-prev" aria-label="Mes anterior">‹</button><strong id="cal-mes"></strong><button type="button" class="cal-nav" id="cal-next" aria-label="Mes siguiente">›</button></div>
@@ -675,23 +690,23 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
       <h2 class="rt-title rt-t2">Tus datos</h2>
       <div class="rt-card">
         <svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="13.5" r=".9" fill="currentColor"/><circle cx="12" cy="13.5" r=".9" fill="currentColor"/><circle cx="15" cy="13.5" r=".9" fill="currentColor"/><circle cx="10.5" cy="16.5" r=".9" fill="currentColor"/><circle cx="13.5" cy="16.5" r=".9" fill="currentColor"/></svg>
-        <div class="rt-card-tx"><strong>Turno de prueba</strong><span id="rt-resumen"></span></div>
+        <div class="rt-card-tx"><strong id="rt-tipo-txt">Turno de prueba</strong><span id="rt-resumen"></span></div>
         <button type="button" class="rt-edit" id="rt-back">Editar</button>
       </div>
       <form class="tform t2" id="turno-form" novalidate>
         <div class="field"><label for="t-nombre">Tu nombre</label><input id="t-nombre" type="text" autocomplete="given-name"></div>
         <div class="field"><label for="t-tel">Tu WhatsApp</label><input id="t-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Para recordarte el turno"></div>
-        <div class="field"><label for="t-evento">Tipo de evento</label>
+        <div class="field" data-solo-prueba><label for="t-evento">Tipo de evento</label>
           <select id="t-evento"><option>Casamiento</option><option>15</option><option>Egresados</option><option>Fiesta</option><option>Otro</option></select></div>
-        <div class="field"><label for="t-fecha">Fecha de tu evento</label><input id="t-fecha" type="date"></div>
-        <div class="field full"><span class="lbl" id="t-con-lbl">¿Venís con alguien más?</span>
+        <div class="field" data-solo-prueba><label for="t-fecha">Fecha de tu evento</label><input id="t-fecha" type="date"></div>
+        <div class="field full" data-solo-prueba><span class="lbl" id="t-con-lbl">¿Venís con alguien más?</span>
           <input type="hidden" id="t-con" value="">
           <div class="seg" role="radiogroup" aria-labelledby="t-con-lbl">
             <button type="button" role="radio" aria-checked="true" data-con="">Vengo sola<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" role="radio" aria-checked="false" data-con="1">Con acompañante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div></div>
         <input type="hidden" id="t-color" value="">
-        <div class="field full"><label for="t-origen">¿Cómo nos conociste?</label>
+        <div class="field full" data-solo-prueba><label for="t-origen">¿Cómo nos conociste?</label>
           <select id="t-origen"><option value="">Elegí una opción</option><option>Vi una publicidad</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></div>
         <div class="field full"><label for="t-nota">¿Algo más?</label><textarea id="t-nota" placeholder="Ej.: me gustan los vestidos con espalda descubierta"></textarea></div>
         <div class="full">
@@ -1731,7 +1746,13 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     const v = Object.fromEntries(ids.map(id => [id, document.getElementById(id).value.trim()]));
     let fecha = v["t-fecha"];
     if (fecha) { const [y, m, d] = fecha.split("-"); fecha = `${d}/${m}/${y}`; }
-    const lines = [
+    const tipo = document.getElementById("t-tipo").value;
+    const lines = tipo !== "prueba" ? [
+      "Hola! Quiero reservar un turno para " + (tipo === "retiro" ? "retirar" : "devolver") + " mi vestido en Sakura 🌸",
+      v["t-nombre"] && "Soy " + v["t-nombre"] + ".",
+      dia && hora ? "Turno: " + lindo(dia) + " a las " + hora + " hs" : null,
+      v["t-nota"] && v["t-nota"],
+    ].filter(Boolean) : [
       "Hola! Quiero reservar un turno en Sakura 🌸",
       v["t-nombre"] && "Soy " + v["t-nombre"] + ".",
       dia && hora ? "Turno: " + lindo(dia) + " a las " + hora + " hs" : (dia ? "Día: " + lindo(dia) + " (horario a coordinar)" : null),
@@ -1756,6 +1777,18 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
   };
   document.getElementById("rt-cont").addEventListener("click", () => { if (dia && hora) irPaso(2); });
   document.getElementById("rt-back").addEventListener("click", () => irPaso(1));
+  const NOMBRE_TIPO = { prueba: "Turno de prueba", retiro: "Retiro de vestido", devolucion: "Devolución de vestido" };
+  const ponerTipo = (t) => {
+    if (!NOMBRE_TIPO[t]) t = "prueba";
+    document.getElementById("t-tipo").value = t;
+    document.querySelectorAll("[data-tipo]").forEach(x => x.setAttribute("aria-checked", String(x.dataset.tipo === t)));
+    document.getElementById("rt-tipo-txt").textContent = NOMBRE_TIPO[t];
+    document.querySelectorAll("[data-solo-prueba]").forEach(x => { x.hidden = t !== "prueba"; });
+    build();
+  };
+  document.querySelectorAll("[data-tipo]").forEach(btn => btn.addEventListener("click", () => ponerTipo(btn.dataset.tipo)));
+  const pedido = new URLSearchParams(location.search).get("turno");
+  if (pedido && NOMBRE_TIPO[pedido]) { ponerTipo(pedido); setTimeout(() => document.getElementById("turnos").scrollIntoView({ block: "start" }), 300); }
   document.querySelectorAll("[data-con]").forEach(btn => btn.addEventListener("click", () => {
     document.querySelectorAll("[data-con]").forEach(x => x.setAttribute("aria-checked", String(x === btn)));
     document.getElementById("t-con").value = btn.dataset.con; build();
@@ -1769,16 +1802,17 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     const cfg = window.SAKURA_SUPABASE || {};
     if (!dia || !hora || !cfg.url || !cfg.key || !window.supabase) return;
     const v = Object.fromEntries(ids.map(id => [id, document.getElementById(id).value.trim()]));
-    const fila = { dia: key(dia), hora, nombre: v["t-nombre"] || null, evento: v["t-evento"] || null, fecha_evento: v["t-fecha"] || null,
-      acompanantes: +v["t-con"] || 0, busca: v["t-color"] || null, nota: v["t-nota"] || null,
-      sena: "pendiente", origen: v["t-origen"] || null, telefono: v["t-tel"] || null };
+    const tipo = document.getElementById("t-tipo").value, esPrueba = tipo === "prueba";
+    const fila = { dia: key(dia), hora, nombre: v["t-nombre"] || null, evento: esPrueba ? (v["t-evento"] || null) : (tipo === "retiro" ? "Retiro de vestido" : "Devolución de vestido"), fecha_evento: esPrueba ? (v["t-fecha"] || null) : null,
+      acompanantes: esPrueba ? (+v["t-con"] || 0) : 0, busca: esPrueba ? (v["t-color"] || null) : null, nota: v["t-nota"] || null,
+      sena: "pendiente", origen: esPrueba ? (v["t-origen"] || null) : null, telefono: v["t-tel"] || null, tipo };
     const firma = JSON.stringify(fila); if (firma === ultimo) return; ultimo = firma;
     Object.assign(fila, VISITA.datos());   // de dónde vino esta visita (anuncio, Instagram, WhatsApp…)
     VISITA.marcar("turno");
     try {
       const c = sb() || window.supabase.createClient(cfg.url, cfg.key);
       // si a la base todavía le faltan columnas nuevas, guarda el turno igual sin esos datos
-      const opcionales = [["visita", "canal", "campana", "anuncio"], ["origen", "telefono"]];
+      const opcionales = [["tipo"], ["visita", "canal", "campana", "anuncio"], ["origen", "telefono"]];
       const guardar = (f, paso) => c.from("turnos").insert(f).then(r => {
         if (!r.error) return;
         console.warn(r.error);
@@ -1790,6 +1824,19 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     } catch (e) { console.warn(e); }
   });
   cal(); slots(); build();
+})();
+
+/* "Ya llegué": sakuravestidos.com/?llegue muestra el timbre y le avisa a Sakura */
+(function () {
+  if (!new URLSearchParams(location.search).has("llegue")) return;
+  const el = document.createElement("div"); el.className = "llegue"; el.setAttribute("role", "dialog");
+  el.innerHTML = '<h2>¡Bienvenida a Sakura! 🌸</h2><p>Para que te abramos, tocá el timbre:</p><div class="tim">06#</div><p id="llegue-st">Avisando que llegaste…</p><button type="button">Cerrar</button>';
+  document.body.appendChild(el);
+  el.querySelector("button").addEventListener("click", () => el.remove());
+  const st = el.querySelector("#llegue-st");
+  const fin = (ok) => { st.textContent = ok ? "Ya le avisamos a Kiara que llegaste. Si en unos minutos no te abren, tocá el timbre otra vez." : "Tocá el timbre y te abrimos enseguida."; };
+  const ir = () => { try { const c = sb(); if (!c) return fin(false); c.rpc("avisar_llegada").then(r => fin(!r.error), () => fin(false)); } catch (e) { fin(false); } };
+  if (document.readyState === "complete") ir(); else window.addEventListener("load", ir);
 })();
 
 /* catálogo en vivo y panel para la dueña */
