@@ -496,6 +496,11 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .llegue .tim { font-size: 64px; font-weight: 700; letter-spacing: 4px; background: #fff; border-radius: 18px; padding: 14px 34px; border: 2px solid #5A1F33; }
 .llegue p { font-size: 18px; margin: 0; max-width: 420px; }
 .llegue button { margin-top: 10px; border: 0; background: #5A1F33; color: #fff; border-radius: 999px; padding: 14px 30px; font: inherit; font-size: 16px; cursor: pointer; }
+.slot.lleno { text-decoration: line-through; opacity: .55; }
+.slot.reco { border-color: var(--petal, #E07A9A); box-shadow: 0 0 0 1px var(--petal, #E07A9A) inset; }
+.slot.reco::before { content: "★ "; color: var(--petal, #E07A9A); }
+.slot.reco.on::before { color: #fff; }
+.slots-nota { font-size: 12.5px; color: var(--ink-soft); margin: 10px 0 0; }
 .seg button svg { width: 20px; height: 20px; opacity: 0; flex: none; }
 .seg button[aria-checked="true"] { background: #F8E1E8; border: 1.5px solid var(--ink); }
 .seg button[aria-checked="true"] svg { opacity: 1; }
@@ -646,7 +651,7 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
     <div class="wrap">
       <div class="sec-head"><span class="num">v.</span><h2>Preguntas frecuentes</h2></div>
       <details><summary>¿Con cuánta anticipación reservo?</summary><p>Lo ideal es dos a cuatro semanas antes del evento, sobre todo en temporada de fiestas. Si es para esta semana, escribinos igual y vemos qué hay disponible.</p></details>
-      <details><summary>¿Abren los domingos y feriados?</summary><p>¡Sí! Atendemos todos los días, de lunes a lunes, incluso domingos y feriados, con turnos de 9 a 20 hs.</p></details>
+      <details><summary>¿Qué días y horarios atienden?</summary><p>Atendemos de lunes a sábado, también los feriados, siempre con turno: de 10 a 14 hs y por la tarde a las 17 y a las 18 hs. Los domingos estamos cerrados.</p></details>
       <details><summary>¿El turno de prueba tiene costo?</summary><p>No, es gratis. Solo te guardamos el horario para que te atendamos con tiempo. Si no podés venir, avisanos por WhatsApp así se lo damos a otra clienta.</p></details>
       <details><summary>¿Qué pasa si el vestido se mancha o se rompe?</summary><p>Las manchas comunes y el desgaste normal los cubre la tintorería. Si hay un daño que no se puede reparar, se descuenta del depósito según el contrato.</p></details>
       <details><summary>¿Y si no me queda bien?</summary><p>Por eso te probás antes de reservar. Si necesita un ajuste chico, lo consultamos en el turno.</p></details>
@@ -678,7 +683,7 @@ function px(evento, datos) { try { if (window.fbq) fbq('track', evento, datos ||
           <div class="slot-group"><small>Tarde</small><div class="slot-row" id="slots-pm"></div></div>
         </div>
       </div>
-      <p class="rt-horario"><strong>Abrimos todos los días, también domingos y feriados.</strong> Turnos de 9 a 20 hs.</p>
+      <p class="rt-horario"><strong>Abrimos de lunes a sábado, también feriados.</strong> Turnos de 10 a 14 hs y, por la tarde, a las 17 y a las 18 hs. Domingos cerrado.</p>
       <button type="button" class="rt-cont" id="rt-cont" disabled>Continuar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="rt-paso" id="rt-p2" hidden>
@@ -780,8 +785,10 @@ const LINK_SENA = "https://mpago.li/1KmvLfm";
 const ALIAS_SENA = "kiarita2022";
 // Turnos: primer día de atención, días cerrados (0 = domingo … 6 = sábado) y horarios de inicio
 const APERTURA = "2026-12-01";
-const DIAS_CERRADOS = [];
-const HORARIOS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "19:00"];
+const DIAS_CERRADOS = [0];
+const HORARIOS = ["10:00", "11:00", "12:00", "13:00", "14:00", "17:00", "18:00"];
+// Cuántas clientas como máximo pueden sacar turno en el mismo día y horario (cada una puede venir con acompañante)
+const CUPO_POR_TURNO = 2;
 // Con cuántas horas de anticipación, como mínimo, se puede sacar un turno (0 = sin límite)
 const ANTICIPACION_HORAS = 3;
 // Mostrar catálogo, accesorios y panel de vestidos (true / false)
@@ -1899,7 +1906,23 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
   let dia = null, hora = null;
   // un horario se puede elegir solo si falta la anticipación mínima
   const aTiempo = (d, h) => { const [hh, mm] = h.split(":").map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm).getTime() - Date.now() >= ANTICIPACION_HORAS * 36e5; };
-  const abierto = d => d >= primero && !DIAS_CERRADOS.includes(d.getDay()) && HORARIOS.some(h => aTiempo(d, h));
+  // cupo: cuántos turnos hay ya tomados en cada día y horario (lo trae la base; si no responde, no bloquea nada)
+  let ocup = {};
+  const libre = (d, h) => (ocup[key(d) + "|" + h] || 0) < CUPO_POR_TURNO;
+  const sePuede = (d, h) => aTiempo(d, h) && libre(d, h);
+  async function cargarCupos() {
+    try {
+      const c = typeof sb === "function" ? sb() : null; if (!c) return;
+      const hasta = new Date(primero.getFullYear(), primero.getMonth(), primero.getDate() + 120);
+      const { data, error } = await c.rpc("turnos_ocupados", { desde: key(primero), hasta: key(hasta) });
+      if (error || !Array.isArray(data)) return;
+      const m = {}; data.forEach(r => { m[String(r.dia).slice(0, 10) + "|" + String(r.hora).slice(0, 5)] = +r.cantidad || 0; });
+      ocup = m;
+      if (dia && hora && !libre(dia, hora)) hora = null;
+      cal(); slots(); build();
+    } catch (e) { /* sin cupos: sigue como siempre */ }
+  }
+  const abierto = d => d >= primero && !DIAS_CERRADOS.includes(d.getDay()) && HORARIOS.some(h => sePuede(d, h));
   const lindo = d => DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()];
 
   function cal() {
@@ -1915,16 +1938,23 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
       if (!abierto(d)) b.disabled = true;
       if (dia && key(d) === key(dia)) b.classList.add("on");
       b.setAttribute("aria-label", lindo(d));
-      b.addEventListener("click", () => { dia = d; hora = null; cal(); slots(); build(); });
+      b.addEventListener("click", () => { dia = d; hora = null; cal(); slots(); build(); cargarCupos(); });
       grid.appendChild(b);
     }
   }
   function slots() {
     document.getElementById("slots-day").textContent = dia ? "Horarios del " + DIAS[dia.getDay()] + " " + dia.getDate() : "Elegí un día";
-    if (dia && hora && !aTiempo(dia, hora)) hora = null;
+    if (dia && hora && !sePuede(dia, hora)) hora = null;
     document.getElementById("rt-cont").disabled = !(dia && hora);
+    let nota = document.getElementById("slots-nota");
+    if (!nota) { nota = document.createElement("p"); nota.id = "slots-nota"; nota.className = "slots-nota"; document.getElementById("slots-pm").after(nota); }
+    const hayLleno = dia && HORARIOS.some(h => !libre(dia, h)), hayReco = dia && HORARIOS.some(h => sePuede(dia, h) && (ocup[key(dia) + "|" + h] || 0) > 0);
+    nota.textContent = [hayReco ? "★ Horario recomendado." : "", hayLleno ? "Los tachados ya están completos." : ""].filter(Boolean).join(" ");
+    nota.hidden = !(hayLleno || hayReco);
     const fill = (el, list) => { el.innerHTML = ""; list.forEach(h => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "slot" + (h === hora ? " on" : ""); b.textContent = h; b.disabled = !dia || !aTiempo(dia, h);
+      const b = document.createElement("button"); b.type = "button"; b.className = "slot" + (h === hora ? " on" : ""); b.textContent = h; b.disabled = !dia || !sePuede(dia, h);
+      if (dia && !libre(dia, h)) { b.classList.add("lleno"); b.title = "Horario completo"; }
+      else if (dia && sePuede(dia, h) && (ocup[key(dia) + "|" + h] || 0) > 0) { b.classList.add("reco"); b.title = "Horario recomendado"; }
       b.addEventListener("click", () => { hora = h; slots(); build(); }); el.appendChild(b); }); };
     fill(document.getElementById("slots-am"), HORARIOS.filter(h => parseInt(h) < 15));
     fill(document.getElementById("slots-pm"), HORARIOS.filter(h => parseInt(h) >= 15));
@@ -1965,7 +1995,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     if (n === 2) document.getElementById("rt-resumen").textContent = DIAS[dia.getDay()].slice(0, 3).replace(/^./, c => c.toUpperCase()) + ". " + dia.getDate() + " de " + MESES[dia.getMonth()] + " · " + hora + " h";
     (n === 2 ? p2 : document.getElementById("turnos")).scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  document.getElementById("rt-cont").addEventListener("click", () => { if (dia && hora) irPaso(2); });
+  document.getElementById("rt-cont").addEventListener("click", () => { if (dia && hora) { irPaso(2); cargarCupos().then(() => { if (!(dia && hora)) irPaso(1); }); } });
   document.getElementById("rt-back").addEventListener("click", () => irPaso(1));
   const NOMBRE_TIPO = { prueba: "Turno de prueba", retiro: "Retiro de vestido", devolucion: "Devolución de vestido" };
   const ponerTipo = (t) => {
@@ -1985,7 +2015,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
   }));
   // guarda el pedido en el panel (si la base está conectada); WhatsApp se abre igual
   // si mientras completaba los datos el horario quedó demasiado cerca, vuelve a elegir
-  send.addEventListener("click", e => { if (dia && hora && !aTiempo(dia, hora)) { e.preventDefault(); e.stopImmediatePropagation(); hora = null; cal(); slots(); irPaso(1); } });
+  send.addEventListener("click", e => { if (dia && hora && !sePuede(dia, hora)) { e.preventDefault(); e.stopImmediatePropagation(); hora = null; cal(); slots(); irPaso(1); } });
   let ultimo = "";
   send.addEventListener("click", () => { px("Schedule", { content_name: "turno de prueba" }); });
   send.addEventListener("click", () => {
@@ -2004,8 +2034,9 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
       // si a la base todavía le faltan columnas nuevas, guarda el turno igual sin esos datos
       const opcionales = [["tipo"], ["visita", "canal", "campana", "anuncio"], ["origen", "telefono"]];
       const guardar = (f, paso) => c.from("turnos").insert(f).then(r => {
-        if (!r.error) return;
+        if (!r.error) { const k = f.dia + "|" + f.hora; ocup[k] = (ocup[k] || 0) + 1; return; }
         console.warn(r.error);
+        if (/completo/i.test(r.error.message || "")) { cargarCupos(); return; }
         if (paso >= opcionales.length) return;
         const f2 = Object.assign({}, f); opcionales[paso].forEach(k => delete f2[k]);
         guardar(f2, paso + 1);
@@ -2014,6 +2045,7 @@ function irAVestido(v, ci) { abrirVestido(v, ci); }
     } catch (e) { console.warn(e); }
   });
   cal(); slots(); build();
+  if (document.readyState === "complete") cargarCupos(); else window.addEventListener("load", cargarCupos);
 })();
 
 /* "Ya llegué": sakuravestidos.com/?llegue muestra el timbre y le avisa a Sakura */

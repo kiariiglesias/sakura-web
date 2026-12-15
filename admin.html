@@ -398,7 +398,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     <p class="empty" style="margin:4px 0 0">Para cargar turnos que te pidieron por WhatsApp o en persona.</p>
     <div class="fgrid">
       <label class="f">Día<input id="ft-dia" type="date" required></label>
-      <label class="f">Hora<select id="ft-hora" required><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>19:00</option></select></label>
+      <label class="f">Hora<select id="ft-hora" required><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>17:00</option><option>18:00</option><optgroup label="Fuera de horario"><option>09:00</option><option>15:00</option><option>16:00</option><option>19:00</option><option>20:00</option></optgroup></select></label>
       <label class="f">Nombre<input id="ft-nombre" required></label>
       <label class="f">WhatsApp<input id="ft-tel" inputmode="tel" placeholder="11 2345 6789"></label>
       <label class="f">Evento<select id="ft-evento"><option>Casamiento</option><option>15</option><option>Egresados</option><option>Fiesta</option><option>Otro</option></select></label>
@@ -564,7 +564,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   const enDias = (s) => Math.round((parse(s) - hoyD) / 864e5);
   const rel = (s) => s === HOY ? "hoy" : s === MANANA ? "mañana" : "el " + lindo(s);
   const LUGAR = "Residencias del Lago, Puertos del Lago, Unidad 006";
-  const HORARIO = "todos los días (también domingos y feriados) de 9 a 20 hs";
+  const HORARIO = "de lunes a sábado (también feriados), con turno: de 10 a 14 hs y por la tarde a las 17 y a las 18 hs";
 
   const cfg = window.SAKURA_SUPABASE || {};
   if (!cfg.url || !cfg.key || !window.supabase) { $("setup").hidden = false; return; }
@@ -911,8 +911,8 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     colores();
   });
   $("f-color").addEventListener("change", datosColor);
-  // el showroom abre todos los días (también domingos y feriados)
-  const habil = (s2) => s2;
+  // el showroom cierra los domingos: si el retiro o la devolución caen domingo, se corren al día hábil más cercano
+  const habil = (s2, dir) => { let f = s2; for (let i = 0; i < 2 && f && new Date(f + "T12:00:00").getDay() === 0; i++) f = sumarDias(f, dir < 0 ? -1 : 1); return f; };
   $("f-fevento").addEventListener("change", () => {
     const ev = $("f-fevento").value; if (!ev) return;
     $("f-retiro").value = habil(sumarDias(ev, -1), -1);
