@@ -793,6 +793,190 @@ const INSTAGRAM = "sakura.vestidos";
 // forma (solo se usa si no hay foto): "aline" | "sirena" | "recto" | "corto"
 const VESTIDOS = [
   {
+    nombre: "Kin", significado: "oro", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo todo bordado en lentejuelas color champagne, breteles finos, escote en V profundo, recortes en la cintura, tajo al frente y espalda descubierta con cordones cruzados.",
+    talles: "L", precio: 170000, brillo: true,
+    medidas: [
+      { talle: "L (3)", busto: "98–104", cintura: "80–84", cadera: "98–106" }
+    ],
+    colores: [
+      { color: "Champagne", hex: "#C9A27A", fotos: ["kin-champagne-l-frente.jpg", "kin-champagne-l-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Suki", significado: "", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo todo en lentejuelas, se ata de varias formas (halter o breteles anchos), escote en V profundo, tajo al frente y espalda descubierta.",
+    talles: "Único", precio: 170000, brillo: true,
+    medidas: [],
+    colores: [
+      { color: "Celeste", hex: "#7FA3DC", fotos: ["suki-celeste-frente.jpg", "suki-celeste-espalda.jpg"] },
+      { color: "Rojo", hex: "#C2163A", fotos: ["suki-rojo-frente.jpg", "suki-rojo-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Miu", significado: "", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo en lentejuelas, halter con escote en V profundo, cintura cruzada, falda amplia y espalda descubierta.",
+    talles: "Único", precio: 150000, brillo: true,
+    medidas: [],
+    colores: [
+      { color: "Verde esmeralda", hex: "#0F5F54", fotos: ["miu-esmeralda-frente.jpg", "miu-esmeralda-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Kiyo", significado: "", largo: "Largo", forma: "recto", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo recto todo en lentejuelas, a un hombro, con espalda descubierta y caída de tela.",
+    talles: "S", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" }
+    ],
+    colores: [
+      { color: "Aqua", hex: "#7FD6C2", fotos: ["kiyo-aqua-s-frente.jpg", "kiyo-aqua-s-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Kana", significado: "", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo corte sirena en lentejuelas, escote corazón con breteles finos y espalda con cordones cruzados.",
+    talles: "M", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Verde", hex: "#0E4A3A", fotos: ["kana-verde-m-frente.jpg", "kana-verde-m-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Tomo", significado: "", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo en lentejuelas doradas, escote drapeado con breteles finos, tajo alto y espalda con cordones cruzados.",
+    talles: "M", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Dorado", hex: "#D9B27C", fotos: ["tomo-dorado-m-frente.jpg", "tomo-dorado-m-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Mio", significado: "bella flor", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo satinado corte sirena, corset con escote corazón y breteles finos, y espalda descubierta con tiras cruzadas.",
+    talles: "M", precio: 150000, brillo: false,
+    medidas: [
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Azul marino", hex: "#1B2440", fotos: ["mio-marino-m-frente.jpg", "mio-marino-m-espalda.jpg"] },
+      { color: "Bordó", hex: "#6E1426", fotos: ["mio-bordo-m-frente.jpg", "mio-bordo-m-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Sei", significado: "estrella", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo al cuerpo en tela fluida, cuello alto con hebilla dorada, escote drapeado profundo, espalda descubierta y caída sirena.",
+    talles: "", precio: 150000, brillo: false,
+    medidas: [],
+    colores: [
+      { color: "Azul petróleo", hex: "#1F6A8C", fotos: ["sei-petroleo-frente.jpg", "sei-petroleo-espalda.jpg"] },
+      { color: "Bordó", hex: "#7A1F2B", fotos: ["sei-bordo-frente.jpg"] }
+    ]
+  },
+  {
+    nombre: "Kaori", significado: "aroma", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo satinado con mucha caída, escote en V profundo, cintura marcada y falda amplia.",
+    talles: "Único", precio: 150000, brillo: false,
+    medidas: [],
+    colores: [
+      { color: "Azul marino", hex: "#1B2440", fotos: ["kaori-marino-frente.jpg"] },
+      { color: "Terracota", hex: "#A63A32", fotos: ["kaori-terracota-frente.jpg"] }
+    ]
+  },
+  {
+    nombre: "Rui", significado: "", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo corte sirena con brillo sutil, halter con escote en V, recorte bajo el busto y espalda descubierta con lazo.",
+    talles: "", precio: 150000, brillo: true,
+    medidas: [],
+    colores: [
+      { color: "Dorado", hex: "#CDB58A", fotos: ["rui-dorado-frente.jpg", "rui-dorado-espalda.jpg"] },
+      { color: "Chocolate", hex: "#4A2E22", fotos: ["rui-chocolate-frente.jpg", "rui-chocolate-espalda.jpg"] },
+      { color: "Rosa", hex: "#F2B8A2", fotos: ["rui-rosa-frente.jpg", "rui-rosa-espalda.jpg"] },
+      { color: "Verde agua", hex: "#9DBFAE", fotos: ["rui-verde-agua-frente.jpg", "rui-verde-agua-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Hime", significado: "princesa", largo: "Largo", forma: "recto", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo strapless con brillo sutil, drapeado en la cadera, tajo al frente y cola.",
+    talles: "S", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" }
+    ],
+    colores: [
+      { color: "Plata", hex: "#B9BCC6", fotos: ["hime-plata-s-frente.jpg", "hime-plata-s-espalda.jpg"] },
+      { color: "Rojo", hex: "#D21F2B", fotos: ["hime-rojo-s-frente.jpg", "hime-rojo-s-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Ruri", significado: "piedra preciosa", largo: "Largo", forma: "recto", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo recto con brillo sutil, breteles anchos, abertura al frente bajo el busto y espalda descubierta con lazo.",
+    talles: "S · M", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Bordó", talle: "S", hex: "#A0183C", fotos: ["ruri-bordo-s-frente.jpg", "ruri-bordo-s-espalda.jpg"] },
+      { color: "Petróleo", talle: "M", hex: "#1F5F63", fotos: ["ruri-petroleo-m-frente.jpg"] }
+    ]
+  },
+  {
+    nombre: "Shiro", significado: "blanco", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo con brillo sutil, corset con escote corazón y breteles finos, falda amplia y espalda con cordones cruzados.",
+    talles: "S", precio: 150000, brillo: true,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" }
+    ],
+    colores: [
+      { color: "Plateado", hex: "#B9BCC6", fotos: ["shiro-plata-s-frente.jpg", "shiro-plata-s-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Yua", significado: "", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo con brillo sutil, halter que se ata de varias formas con hebilla en la cintura, falda amplia y espalda descubierta con lazo.",
+    talles: "Único", precio: 150000, brillo: true,
+    medidas: [],
+    colores: [
+      { color: "Plata", hex: "#B9BCC6", fotos: ["yua-plata-frente.jpg"] },
+      { color: "Celeste", hex: "#A9CBEA", fotos: ["yua-celeste-frente.jpg", "yua-celeste-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Yuki", significado: "nieve", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo en tela fluida, halter con escote en V, lazo que envuelve la cintura, falda amplia y espalda descubierta con tiras cruzadas.",
+    talles: "Único", precio: 150000, brillo: false,
+    medidas: [],
+    colores: [
+      { color: "Verde salvia", hex: "#9DAA9A", fotos: ["yuki-salvia-frente.jpg", "yuki-salvia-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Nori", significado: "", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
+    desc: "Largo corte sirena en tela satinada, escote en V profundo y espalda descubierta con lazo.",
+    talles: "S", precio: 120000, brillo: false,
+    medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" }
+    ],
+    colores: [
+      { color: "Nude", hex: "#C99A86", fotos: ["nori-nude-s-frente.jpg", "nori-nude-s-espalda.jpg"] }
+    ]
+  },
+  {
+    nombre: "Kali", significado: "", largo: "Corto", forma: "corto", eventos: ["Fiesta", "Egresados"],
+    desc: "Corto en tela fluida, halter con escote en V, lazo que envuelve la cintura y espalda descubierta con tiras cruzadas.",
+    talles: "M", precio: 80000, brillo: false,
+    medidas: [
+      { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
+    ],
+    colores: [
+      { color: "Verde salvia", hex: "#9DAA8E", fotos: ["kali-salvia-m-frente.jpg", "kali-salvia-m-espalda.jpg"] }
+    ]
+  },
+  {
     nombre: "Hana", significado: "flor", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta"],
     desc: "Largo y entallado, con flecos de brillo, de un solo hombro y espalda descubierta con lazo de satén.",
     talles: "M", precio: 170000, brillo: true,
@@ -946,13 +1130,17 @@ const VESTIDOS = [
   },
   {
     nombre: "Aiko", significado: "niña del amor", largo: "Largo", forma: "sirena", eventos: ["Casamiento", "Fiesta", "Egresados"],
-    desc: "Largo en tela fluida sin brillo, cuello halter, recortes en la cintura, frunce en la cadera y espalda descubierta con lazo.",
-    talles: "M", precio: 120000, brillo: false,
+    desc: "Largo en tela fluida, cuello halter, recortes en la cintura, frunce en la cadera y espalda descubierta con lazo. Algunos colores vienen con brillo sutil.",
+    talles: "S · M", precio: 150000, brillo: false,
     medidas: [
+      { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
       { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
     ],
     colores: [
-      { color: "Marrón", hex: "#5A3E36", fotos: ["aiko-marron-m-frente.jpg", "aiko-marron-m-espalda.jpg"] }
+      { color: "Verde agua", talle: "S", hex: "#8FBFB0", fotos: ["aiko-verde-agua-s-frente.jpg", "aiko-verde-agua-s-espalda.jpg"] },
+      { color: "Negro", talle: "S", hex: "#1E1A1C", fotos: ["aiko-negro-s-frente.jpg", "aiko-negro-s-lado.jpg"] },
+      { color: "Bordó", talle: "S", hex: "#8E1B2E", fotos: ["aiko-bordo-s-frente.jpg"] },
+      { color: "Marrón", talle: "M", hex: "#5A3E36", fotos: ["aiko-marron-m-frente.jpg", "aiko-marron-m-espalda.jpg"] }
     ]
   },
   {
@@ -1035,12 +1223,13 @@ const VESTIDOS = [
   {
     nombre: "Mizu", significado: "agua", largo: "Largo", forma: "recto", eventos: ["Casamiento", "Fiesta", "Egresados"],
     desc: "Largo en tela fluida, cuello halter con escote profundo, drapeado con broche dorado en la cintura y espalda descubierta.",
-    talles: "S · M", precio: 100000, brillo: false,
+    talles: "S · M", precio: 150000, brillo: false,
     medidas: [
       { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
       { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
     ],
     colores: [
+      { color: "Rojo", talle: "M", hex: "#A3122F", fotos: ["mizu-rojo-m-frente.jpg", "mizu-rojo-m-espalda.jpg"] },
       { color: "Petróleo", talle: "S", hex: "#1F4E55", fotos: ["mizu-petroleo-s-frente.jpg", "mizu-petroleo-s-espalda.jpg"] },
       { color: "Marrón", talle: "S · M", hex: "#5A3E36", fotos: ["mizu-marron-frente.jpg", "mizu-marron-espalda.jpg"] }
     ]
@@ -1148,12 +1337,13 @@ const VESTIDOS = [
   {
     nombre: "Kumo", significado: "nube", largo: "Largo", forma: "aline", eventos: ["Casamiento", "Fiesta", "Egresados"],
     desc: "Largo en tela fluida con brillo sutil, escote en V profundo, cintura fruncida, tajo al frente y espalda descubierta con tiras cruzadas.",
-    talles: "S · M", precio: 120000, brillo: false,
+    talles: "S · M", precio: 150000, brillo: false,
     medidas: [
       { talle: "S (1)", busto: "90–95", cintura: "70–75", cadera: "90–95" },
       { talle: "M (2)", busto: "95–100", cintura: "75–78", cadera: "95–98" }
     ],
     colores: [
+      { color: "Celeste", talle: "", hex: "#9CC3E6", fotos: ["kumo-celeste-frente.jpg", "kumo-celeste-espalda.jpg"] },
       { color: "Negro", talle: "S", hex: "#1E1A1C", fotos: ["kumo-negro-s-frente.jpg", "kumo-negro-s-espalda.jpg"] },
       { color: "Verde salvia", talle: "M", hex: "#9DB5A0", fotos: ["kumo-salvia-m-frente.jpg", "kumo-salvia-m-espalda.jpg"] }
     ]
@@ -1387,7 +1577,7 @@ function dressSVG(v) {
 
 const state = { talle: "", color: "", fecha: "" };
 // talles de una variante: "S", "M", "L" o "Único" (los talle único entran en cualquier talle)
-const tallesDe = (v, c) => String(c.talle || v.talles || "").split(/\s*·\s*/).map(t => /único/i.test(t) ? "Único" : t.trim().toUpperCase()).filter(Boolean);
+const tallesDe = (v, c) => String((c.talle != null ? c.talle : v.talles) || "").split(/\s*·\s*/).map(t => /único/i.test(t) ? "Único" : t.trim().toUpperCase()).filter(Boolean);
 const okTalle = (v, c) => !state.talle || tallesDe(v, c).some(t => t === state.talle || t === "Único");
 const okColor = c => !state.color || c.color === state.color;
 let live = null, ocupados = null;

@@ -589,7 +589,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   CATALOGO.forEach((v, i) => {
     if (v.visible === false) return;
     (v.colores && v.colores.length ? v.colores : [{ color: v.color || "", fotos: v.fotos }]).forEach((c, k) => VARIANTES.push({
-      i, k, vestido: claveV(v), color: c.color || "", talle: c.talle || v.talles || "", precio: v.precio || 0,
+      i, k, vestido: claveV(v), color: c.color || "", talle: (c.talle != null ? c.talle : v.talles) || "", precio: v.precio || 0,
       foto: (c.fotos || v.fotos || [])[0] || "", largo: v.largo || ""
     }));
   });
@@ -902,7 +902,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   function datosColor() {
     const v = CATALOGO[fv.value]; if (!v) return;
     const c = (v.colores || [])[$("f-color").value] || {};
-    $("f-talle").value = c.talle || v.talles || "";
+    $("f-talle").value = (c.talle != null ? c.talle : v.talles) || "";
     if (!editando) $("f-precio").value = v.precio || "";
     choque();
   }
