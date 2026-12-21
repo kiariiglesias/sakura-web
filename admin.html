@@ -571,11 +571,13 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   const db = window.supabase.createClient(cfg.url, cfg.key);
 
   /* ---------- catálogo (se lee de la página principal) ---------- */
-  let CATALOGO = [], IG = "";
+  let CATALOGO = [], IG = "", VENTA_WEB = {};
   try {
     const html = await (await fetch("index.html", { cache: "no-store" })).text();
     const a = html.indexOf("const VESTIDOS = ["), b = html.indexOf("\n];", a);
     if (a >= 0 && b > a) CATALOGO = Function('"use strict"; return ' + html.slice(a + "const VESTIDOS = ".length, b + 2))();
+    // precios de venta publicados en la web (por precio de alquiler)
+    try { const mv = html.match(/const VENTA_POR_ALQUILER = (\{[^}]*\});/); if (mv) VENTA_WEB = Function('"use strict"; return ' + mv[1])(); } catch (e) { VENTA_WEB = {}; }
     const ig = html.match(/const INSTAGRAM = "([^"]*)"/); if (ig) IG = ig[1];
   } catch (e) { console.warn("No se pudo leer el catálogo", e); }
   const claveV = (v) => {
@@ -590,6 +592,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     if (v.visible === false) return;
     (v.colores && v.colores.length ? v.colores : [{ color: v.color || "", fotos: v.fotos }]).forEach((c, k) => VARIANTES.push({
       i, k, vestido: claveV(v), color: c.color || "", talle: (c.talle != null ? c.talle : v.talles) || "", precio: v.precio || 0,
+      venta: v.venta != null ? (+v.venta || 0) : (VENTA_WEB[v.precio] || 0),
       foto: (c.fotos || v.fotos || [])[0] || "", largo: v.largo || ""
     }));
   });
@@ -1174,7 +1177,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       ${vv.foto ? `<img src="${esc(vv.foto)}" alt="" loading="lazy">` : `<img alt="">`}
       <div>
         <div class="t"><strong>${esc(vv.vestido)}</strong><span class="pill ${k === "atrasado" ? "atrasado" : esc(k)}">${esc(NOMBRE_ESTADO[k])}</span></div>
-        <div class="meta">${esc(vv.color)}${vv.talle ? " · talle " + esc(vv.talle) : ""} · <span class="money">${peso(vv.precio)}</span></div>
+        <div class="meta">${esc(vv.color)}${vv.talle ? " · talle " + esc(vv.talle) : ""} · Alquiler <span class="money">${peso(vv.precio)}</span>${vv.venta ? ` · Venta <span class="money">${peso(vv.venta)}</span>` : ""}</div>
         ${e.txt ? `<div class="meta">${esc(e.txt)}</div>` : ""}
         ${e.proximas.length ? `<div class="meta"><strong style="color:var(--ink)">Alquilado para:</strong> ${e.proximas.map((r) => esc(corto(r.fecha_evento || r.fecha_retiro))).join(" · ")}</div>` : ""}
         ${vFecha ? (e.libre ? `<div class="meta" style="color:var(--ok);font-weight:600">Libre para el ${esc(corto(vFecha))}</div>` : `<div class="alerta">Ocupado el ${esc(corto(vFecha))}: ${esc(e.choca.clienta)} (${esc(corto(e.choca.fecha_retiro))} al ${esc(corto(e.choca.fecha_devolucion))})</div>`) : ""}
@@ -1282,8 +1285,10 @@ ol{padding-left:20px}li{margin-bottom:6px}
     const vv = varDeTexto($("vt-vestido").value);
     if (vv && !$("vt-talle").value) $("vt-talle").value = vv.talle || "";
     const sg = vv && sugerido(vv.precio);
+    if (vv && vv.venta && !vendiendo && $("vt-precio").value === "") $("vt-precio").value = vv.venta;
     const precio = +$("vt-precio").value || 0, costo = +$("vt-costo").value || 0;
-    let h = sg ? `Alquiler ${peso(vv.precio)} → sugerido <strong>${peso(sg[0])}</strong>, mínimo ${peso(sg[1])}` : "Elegí el vestido de la lista para ver el precio sugerido";
+    let h = vv && vv.venta ? `Alquiler ${peso(vv.precio)} → precio de venta en la web: <strong>${peso(vv.venta)}</strong> (con 10 % en efectivo: ${peso(Math.round(vv.venta * 0.9))})`
+      : sg ? `Alquiler ${peso(vv.precio)} → sugerido <strong>${peso(sg[0])}</strong>, mínimo ${peso(sg[1])}` : "Elegí el vestido de la lista para ver el precio";
     if (costo) h += `<br>Mínimo por costo (costo + 50%): ${peso(costo * 1.5)}` + (precio ? ` · Ganancia: <strong>${peso(precio - costo)}</strong>` : "");
     $("vt-sug").innerHTML = h;
     const res = vv ? ALQ.filter((r) => r.vestido === vv.vestido && (r.color || "") === vv.color && r.estado === "reservado" && r.fecha_devolucion >= HOY) : [];
