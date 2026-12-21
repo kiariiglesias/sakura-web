@@ -411,6 +411,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .vd-wa { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 8px; background: #1E9E4A; color: #fff; text-decoration: none; font-size: 18px; font-weight: 600; max-width: 1100px; margin: 0 auto; }
 .vd-wa svg { width: 28px; height: 28px; }
 .vd-wa:hover { background: #188A40; }
+.vd-venta { font-family: var(--body); font-weight: 600; font-size: clamp(18px, 4.4vw, 24px); margin: 2px 0 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .vd-compra { display: block; text-align: center; margin-top: 8px; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
 @media (min-width: 900px) {
   .vd-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; padding: 0 24px 30px; }
@@ -1548,6 +1549,9 @@ if (INSTAGRAM) {
 }
 
 const peso = n => "$ " + (Number(n) || 0).toLocaleString("es-AR");
+// Precio de venta según el precio de alquiler. Un vestido puede tener el suyo con venta: 123000 (o venta: 0 para no venderlo).
+const VENTA_POR_ALQUILER = { 170000: 450000, 150000: 400000, 120000: 320000, 100000: 270000, 80000: 210000, 70000: 190000 };
+const ventaDe = v => v.venta != null ? (+v.venta || 0) : (VENTA_POR_ALQUILER[v.precio] || 0);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const variants = v => Array.isArray(v.colores) && v.colores.length ? v.colores
   : [{ color: v.color || "", hex: v.hex, fotos: v.fotoId ? ["/_blob/" + encodeURIComponent(v.fotoId)] : [] }];
@@ -1781,7 +1785,8 @@ function pintarFicha() {
   const medidas = (Array.isArray(v.medidas) ? v.medidas : []).filter(m => !c.talle || c.talle.split(/\s*·\s*/).some(t => String(m.talle).startsWith(t)));
   const texto = "Hola! Me interesa el vestido " + tituloDe(v) + (c.color ? " en " + c.color.toLowerCase() : "") + (tal && !/único/i.test(tal) ? " talle " + tal : "") + " 🌸 " + (state.fecha ? "¿Está disponible para el " + fechaLinda(state.fecha) + "?" : "¿Está disponible para mi fecha?");
   document.getElementById("vd-wa").href = waLink(texto);
-  document.getElementById("vd-compra").href = waLink("Hola! Me interesa comprar el vestido " + tituloDe(v) + (c.color ? " en " + c.color.toLowerCase() : "") + (tal && !/único/i.test(tal) ? " talle " + tal : "") + " 🌸 ¿Cuál es el precio de venta?");
+  document.getElementById("vd-compra").href = waLink("Hola! Me interesa comprar el vestido " + tituloDe(v) + (c.color ? " en " + c.color.toLowerCase() : "") + (tal && !/único/i.test(tal) ? " talle " + tal : "") + " 🌸" + (ventaDe(v) ? " Vi que la venta es " + peso(ventaDe(v)) + "." : " ¿Cuál es el precio de venta?"));
+  document.getElementById("vd-compra").textContent = ventaDe(v) ? "¿Te lo querés quedar? Compralo por " + peso(ventaDe(v)) : "¿Te lo querés quedar? Consultá el precio de venta";
   const parrafos = String(v.desc || "").split(/(?<=\.)\s+/).filter(Boolean);
   document.getElementById("vd-in").innerHTML = `
     <div class="vd-pic">${fotos.length ? `<img src="${esc(fotos[pi])}" alt="Vestido ${esc(tituloDe(v, c))}">` : dressSVG(Object.assign({}, v, { hex: c.hex }))}
@@ -1791,6 +1796,7 @@ function pintarFicha() {
       ${v.marca ? `<p class="marca">Marca: ${esc(v.marca)}</p>` : ""}
       <p class="vd-lbl">Alquiler</p>
       <p class="vd-price">${v.precio ? peso(v.precio) : "Consultar"}</p>
+      ${ventaDe(v) ? `<p class="vd-lbl" style="margin-top:12px">Venta</p><p class="vd-venta">${peso(ventaDe(v))}</p>` : ""}
       <hr>
       <div class="vd-row"><span>Color</span><div class="vd-sw" role="group" aria-label="Colores">${vs.map((cc, k) => `<button type="button" class="dot" data-vdc="${k}" style="background:${safeHex(cc.hex)}" title="${esc(cc.color)}" aria-label="${esc(cc.color)}" aria-pressed="${k === vdSel.ci}"></button>`).join("")}</div></div>
       <p class="vd-colname">${esc(c.color || "")}</p>
