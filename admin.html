@@ -373,13 +373,13 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       <div class="fsec">Plata</div>
       <label class="f">Alquiler ($)<input id="f-precio" type="number" min="0" step="1000" required></label>
       <label class="f">Seña ($)<input id="f-sena" type="number" min="0" step="1000" value="0"></label>
-      <label class="f">Garantía ($)<input id="f-garantia" type="number" min="0" step="1000" value="50000"></label>
+      <label class="f" id="l-garantia">Garantía ($)<input id="f-garantia" type="number" min="0" step="1000" value="0"></label>
       <label class="f">¿Cómo nos conoció? (se completa solo)<select id="f-origen"><option value="">—</option><option>Vi una publicidad</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Me lo recomendó una amiga</option><option>Google</option><option>Flyer en un negocio</option><option>Otro</option></select></label>
       <label class="f">Medio de pago<select id="f-pago"><option value="">—</option><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option></select></label>
       <label class="f">Estado<select id="f-estado"><option value="reservado">Reservado</option><option value="retirado">Retirado</option><option value="devuelto">Devuelto</option><option value="cancelado">Cancelado</option></select></label>
       <label class="chk"><input type="checkbox" id="f-pagado"> Pagó el total</label>
-      <label class="chk"><input type="checkbox" id="f-gdev"> Garantía devuelta</label>
-      <label class="f">Descontado de la garantía ($)<input id="f-desc" type="number" min="0" step="1000" value="0"></label>
+      <label class="chk" id="l-gdev"><input type="checkbox" id="f-gdev"> Garantía devuelta</label>
+      <label class="f"><span id="l-desc">Descontado de la garantía ($)</span><input id="f-desc" type="number" min="0" step="1000" value="0"></label>
       <label class="f full">Notas<textarea id="f-notas" rows="2" placeholder="Ej: viene con la mamá, le queda un poco largo"></textarea></label>
     </div>
     <div class="dlg-acts">
@@ -521,9 +521,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     <div class="warnbox" id="dv-atraso"></div>
     <div class="fgrid">
       <label class="f full">Qué notaste<textarea id="dv-notas" rows="2" placeholder="Ej: manchita en el ruedo, se descosió un bretel"></textarea></label>
-      <label class="f">Descontar de la garantía ($)<input id="dv-desc" type="number" min="0" step="1000" value="0"></label>
+      <label class="f"><span id="dv-desc-lbl">Descontar de la garantía ($)</span><input id="dv-desc" type="number" min="0" step="1000" value="0"></label>
       <div class="nota-dev" id="dv-devolver"></div>
-      <label class="chk"><input type="checkbox" id="dv-gar" checked> Le devuelvo la garantía ahora</label>
+      <label class="chk" id="dv-gar-lbl"><input type="checkbox" id="dv-gar" checked> Le devuelvo la garantía ahora</label>
       <label class="chk"><input type="checkbox" id="dv-tint" checked> Va a tintorería</label>
       <label class="f">Vuelve de tintorería<input id="dv-hasta" type="date"></label>
     </div>
@@ -571,13 +571,14 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   const db = window.supabase.createClient(cfg.url, cfg.key);
 
   /* ---------- catálogo (se lee de la página principal) ---------- */
-  let CATALOGO = [], IG = "", VENTA_WEB = {};
+  let CATALOGO = [], IG = "", VENTA_WEB = {}, FECHAS_CERRADAS = [];
   try {
     const html = await (await fetch("index.html", { cache: "no-store" })).text();
     const a = html.indexOf("const VESTIDOS = ["), b = html.indexOf("\n];", a);
     if (a >= 0 && b > a) CATALOGO = Function('"use strict"; return ' + html.slice(a + "const VESTIDOS = ".length, b + 2))();
     // precios de venta publicados en la web (por precio de alquiler)
     try { const mv = html.match(/const VENTA_POR_ALQUILER = (\{[^}]*\});/); if (mv) VENTA_WEB = Function('"use strict"; return ' + mv[1])(); } catch (e) { VENTA_WEB = {}; }
+    try { const mf = html.match(/const FECHAS_CERRADAS = (\[[^\]]*\]);/); if (mf) FECHAS_CERRADAS = Function('"use strict"; return ' + mf[1])(); } catch (e) { FECHAS_CERRADAS = []; }
     const ig = html.match(/const INSTAGRAM = "([^"]*)"/); if (ig) IG = ig[1];
   } catch (e) { console.warn("No se pudo leer el catálogo", e); }
   const claveV = (v) => {
@@ -915,7 +916,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   });
   $("f-color").addEventListener("change", datosColor);
   // el showroom cierra los domingos: si el retiro o la devolución caen domingo, se corren al día hábil más cercano
-  const habil = (s2, dir) => { let f = s2; for (let i = 0; i < 2 && f && new Date(f + "T12:00:00").getDay() === 0; i++) f = sumarDias(f, dir < 0 ? -1 : 1); return f; };
+  const habil = (s2, dir) => { let f = s2; for (let i = 0; i < 6 && f && (new Date(f + "T12:00:00").getDay() === 0 || FECHAS_CERRADAS.includes(f)); i++) f = sumarDias(f, dir < 0 ? -1 : 1); return f; };
   $("f-fevento").addEventListener("change", () => {
     const ev = $("f-fevento").value; if (!ev) return;
     $("f-retiro").value = habil(sumarDias(ev, -1), -1);
@@ -950,7 +951,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       $("f-estado").value = r.estado; $("f-pagado").checked = !!r.pagado_total; $("f-gdev").checked = !!r.garantia_devuelta; $("f-desc").value = r.descuento_garantia || 0; $("f-notas").value = r.notas || "";
       $("f-dni").value = r.dni || ""; $("f-ig").value = r.instagram || ""; $("f-dir").value = r.direccion || ""; $("f-pago").value = r.medio_pago || ""; $("f-origen").value = r.origen || "";
     } else {
-      $("f-garantia").value = 50000; $("f-sena").value = 0; $("f-desc").value = 0;
+      $("f-garantia").value = 0; $("f-sena").value = 0; $("f-desc").value = 0;
       if (desdeTurno) {
         $("f-clienta").value = desdeTurno.nombre || ""; if (desdeTurno.evento) $("f-evento").value = desdeTurno.evento;
         if (desdeTurno.id != null) $("f-telefono").value = telTurno(desdeTurno) || "";
@@ -960,6 +961,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
       }
     }
     choque();
+    const conGar = (+$("f-garantia").value || 0) > 0;
+    $("l-garantia").style.display = conGar ? "" : "none"; $("l-gdev").style.display = conGar ? "" : "none";
+    $("l-desc").textContent = conGar ? "Descontado de la garantía ($)" : "Recargo o daños cobrados ($)";
     $("dlg").showModal();
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-nuevo]")) abrir(null); });
@@ -1084,7 +1088,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     const dias = Math.max(0, -enDias(r.fecha_devolucion));
     const recargo = Math.round((r.precio || 0) * 0.1 * dias);
     $("dv-atraso").classList.toggle("on", dias > 0);
-    $("dv-atraso").textContent = dias ? `Volvió ${dias} día${dias > 1 ? "s" : ""} tarde → recargo de ${peso(recargo)} (10 % por día). Ya lo puse para descontar de la garantía.` : "";
+    $("dv-atraso").textContent = dias ? `Volvió ${dias} día${dias > 1 ? "s" : ""} tarde → recargo de ${peso(recargo)} (10 % por día). ` + (r.garantia ? "Ya lo puse para descontar de la garantía." : "Ya lo puse como recargo a cobrar.") : "";
+    $("dv-desc-lbl").textContent = r.garantia ? "Descontar de la garantía ($)" : "Recargo o daños a cobrar ($)";
+    $("dv-gar-lbl").style.display = r.garantia ? "" : "none";
     $("dv-desc").value = recargo;
     $("dv-hasta").value = sumarDias(HOY, 2);
     resumenDev();
@@ -1094,7 +1100,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     const r = recibiendo; if (!r) return;
     const desc = +$("dv-desc").value || 0, gar = r.garantia || 0;
     const ok = [...document.querySelectorAll(".dv-c")].every((c) => c.checked);
-    $("dv-devolver").innerHTML = gar ? (desc >= gar ? `<strong>No se devuelve garantía</strong> (se descuenta toda)` + (desc > gar ? `<br>Además te debe ${peso(desc - gar)}` : "") : `Le devolvés <strong>${peso(gar - desc)}</strong> de ${peso(gar)}`) : "Este alquiler no tiene garantía cargada";
+    $("dv-devolver").innerHTML = gar ? (desc >= gar ? `<strong>No se devuelve garantía</strong> (se descuenta toda)` + (desc > gar ? `<br>Además te debe ${peso(desc - gar)}` : "") : `Le devolvés <strong>${peso(gar - desc)}</strong> de ${peso(gar)}`) : (desc ? `Tiene que pagarte <strong>${peso(desc)}</strong>` : "");
     if (!ok && !$("dv-notas").value) $("dv-notas").placeholder = "Contá qué le pasó al vestido";
   }
   ["dv-desc", "dv-notas"].forEach((id) => $(id).addEventListener("input", resumenDev));
@@ -1223,9 +1229,9 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     "La clienta recibe el vestido en perfecto estado, revisado en el momento del retiro, y se compromete a devolverlo en la fecha pactada en las mismas condiciones.",
     "Cada día de atraso en la devolución suma el 10 % del valor del alquiler.",
     "La tintorería está incluida: el vestido se devuelve sin lavar. No se debe lavar, planchar, teñir ni hacerle arreglos por cuenta propia.",
-    "El depósito en garantía se devuelve al recibir el vestido en buen estado. Las manchas que no salgan en tintorería, roturas, quemaduras, faltantes o atrasos se descuentan de la garantía. Si el daño supera la garantía, la clienta abona la diferencia, hasta el valor de reposición del vestido.",
+    "Las manchas que no salgan en tintorería, roturas, quemaduras, faltantes o atrasos los abona la clienta al devolver el vestido, hasta el valor de reposición del vestido.",
     "La seña reserva el vestido para la fecha indicada. Si la clienta cancela, la seña no se devuelve.",
-    "El saldo del alquiler y el depósito en garantía se abonan al momento de retirar el vestido."
+    "El saldo del alquiler se abona al momento de retirar el vestido."
   ];
   function contrato(r) {
     if (!r) return;
@@ -1250,7 +1256,7 @@ ol{padding-left:20px}li{margin-bottom:6px}
 <p style="text-align:center;margin:0">Contrato de alquiler N° ${r.id} · ${esc(lindo(HOY))}</p>
 <h2>Clienta</h2><table>${fila("Nombre y apellido", r.clienta)}${fila("DNI", r.dni || "__________________")}${fila("Teléfono", r.telefono)}${fila("Dirección", r.direccion)}${fila("Instagram", r.instagram ? "@" + r.instagram : "")}</table>
 <h2>Vestido</h2><table>${fila("Vestido", r.vestido)}${fila("Color", r.color)}${fila("Talle", r.talle)}${fila("Evento", r.evento)}${fila("Retira", lindo(r.fecha_retiro))}${fila("Devuelve", lindo(r.fecha_devolucion) + " (de 10 a 14 o de 18 a 20 hs)")}</table>
-<h2>Importes</h2><table>${fila("Alquiler", peso(r.precio))}${fila("Seña abonada", peso(r.sena))}<tr class="tot"><th>Saldo al retirar</th><td>${peso(Math.max(0, (r.precio || 0) - (r.sena || 0)))}</td></tr>${fila("Depósito en garantía", peso(r.garantia))}${fila("Medio de pago", r.medio_pago)}</table>
+<h2>Importes</h2><table>${fila("Alquiler", peso(r.precio))}${fila("Seña abonada", peso(r.sena))}<tr class="tot"><th>Saldo al retirar</th><td>${peso(Math.max(0, (r.precio || 0) - (r.sena || 0)))}</td></tr>${r.garantia ? fila("Depósito en garantía", peso(r.garantia)) : ""}${fila("Medio de pago", r.medio_pago)}</table>
 <h2>Condiciones</h2><ol>${CONDICIONES.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
 <p>En prueba de conformidad, se firman dos ejemplares de un mismo tenor.</p>
 <div class="firmas"><div>Firma y aclaración de la clienta<br>DNI:</div><div>Por Sakura</div></div>
