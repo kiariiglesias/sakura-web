@@ -564,14 +564,14 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
   const enDias = (s) => Math.round((parse(s) - hoyD) / 864e5);
   const rel = (s) => s === HOY ? "hoy" : s === MANANA ? "mañana" : "el " + lindo(s);
   const LUGAR = "Residencias del Lago, Puertos del Lago, Unidad 006";
-  const HORARIO = "de lunes a sábado (también feriados), con turno: de 10 a 14 hs y por la tarde a las 17 y a las 18 hs";
+  const HORARIO = "lunes, viernes y sábados, con turno: de 10 a 14 hs y por la tarde a las 17 y a las 18 hs";
 
   const cfg = window.SAKURA_SUPABASE || {};
   if (!cfg.url || !cfg.key || !window.supabase) { $("setup").hidden = false; return; }
   const db = window.supabase.createClient(cfg.url, cfg.key);
 
   /* ---------- catálogo (se lee de la página principal) ---------- */
-  let CATALOGO = [], IG = "", VENTA_WEB = {}, FECHAS_CERRADAS = [];
+  let CATALOGO = [], IG = "", VENTA_WEB = {}, FECHAS_CERRADAS = [], DIAS_CERRADOS = [0], FECHAS_ABIERTAS = [];
   try {
     const html = await (await fetch("index.html", { cache: "no-store" })).text();
     const a = html.indexOf("const VESTIDOS = ["), b = html.indexOf("\n];", a);
@@ -579,6 +579,7 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     // precios de venta publicados en la web (por precio de alquiler)
     try { const mv = html.match(/const VENTA_POR_ALQUILER = (\{[^}]*\});/); if (mv) VENTA_WEB = Function('"use strict"; return ' + mv[1])(); } catch (e) { VENTA_WEB = {}; }
     try { const mf = html.match(/const FECHAS_CERRADAS = (\[[^\]]*\]);/); if (mf) FECHAS_CERRADAS = Function('"use strict"; return ' + mf[1])(); } catch (e) { FECHAS_CERRADAS = []; }
+    try { const md = html.match(/const DIAS_CERRADOS = (\[[^\]]*\]);/); if (md) DIAS_CERRADOS = Function('"use strict"; return ' + md[1])(); const ma = html.match(/const FECHAS_ABIERTAS = (\[[^\]]*\]);/); if (ma) FECHAS_ABIERTAS = Function('"use strict"; return ' + ma[1])(); } catch (e) { DIAS_CERRADOS = [0]; FECHAS_ABIERTAS = []; }
     const ig = html.match(/const INSTAGRAM = "([^"]*)"/); if (ig) IG = ig[1];
   } catch (e) { console.warn("No se pudo leer el catálogo", e); }
   const claveV = (v) => {
@@ -915,8 +916,8 @@ a.ghost { color: inherit; text-decoration: none; display: inline-flex; align-ite
     colores();
   });
   $("f-color").addEventListener("change", datosColor);
-  // el showroom cierra los domingos: si el retiro o la devolución caen domingo, se corren al día hábil más cercano
-  const habil = (s2, dir) => { let f = s2; for (let i = 0; i < 6 && f && (new Date(f + "T12:00:00").getDay() === 0 || FECHAS_CERRADAS.includes(f)); i++) f = sumarDias(f, dir < 0 ? -1 : 1); return f; };
+  // si el retiro o la devolución caen en un día cerrado, se corren al día abierto más cercano (retiro hacia atrás, devolución hacia adelante)
+  const habil = (s2, dir) => { let f = s2; const cerrado = (x) => FECHAS_CERRADAS.includes(x) || (DIAS_CERRADOS.includes(new Date(x + "T12:00:00").getDay()) && !FECHAS_ABIERTAS.includes(x)); for (let i = 0; i < 10 && f && cerrado(f); i++) f = sumarDias(f, dir < 0 ? -1 : 1); return f; };
   $("f-fevento").addEventListener("change", () => {
     const ev = $("f-fevento").value; if (!ev) return;
     $("f-retiro").value = habil(sumarDias(ev, -1), -1);
